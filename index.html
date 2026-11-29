@@ -557,9 +557,15 @@ async function readRecords(){
 
 async function writeRecords(next){
   if (cloudMode && pantryOn()) {
-    await pantryWrite(next);
     localStorage.setItem(KEY + '-records', JSON.stringify(next));
-    return;
+    try {
+      await pantryWrite(next);
+      localStorage.removeItem(KEY + '-pending');
+      return 'ok';
+    } catch (error) {
+      localStorage.setItem(KEY + '-pending', JSON.stringify(next));
+      return 'queued';
+    }
   }
   if (cloudMode && supaOn()) {
     await supaWrite(next);
@@ -587,7 +593,13 @@ async function initStorage(){
     } catch (error) {}
     try {
       const cloud = await pantryRead();
-      if (cloud) {
+      let pending = null;
+      try { pending = JSON.parse(localStorage.getItem(KEY + '-pending') || 'null'); } catch (error) {}
+      if (pending) {
+        records = normalize(pending);
+        localStorage.setItem(KEY + '-records', JSON.stringify(records));
+        setTimeout(() => flushPending(), 1500);
+      } else if (cloud) {
         records = cloud;
         localStorage.setItem(KEY + '-records', JSON.stringify(cloud));
       } else {
@@ -631,11 +643,25 @@ async function initStorage(){
 }
 
 async function commit(next, okMsg){
-  await writeRecords(next);
+  const status = await writeRecords(next);
   records = next;
   renderAllLists();
   localStorage.setItem(KEY + '-records', JSON.stringify(next));
+  if (status === 'queued') {
+    toast((okMsg ? okMsg + ' · ' : '') + '先存在这台设备上，稍后自动同步');
+    return;
+  }
   if (okMsg) toast(okMsg + (cloudMode && pantryOn() ? ' · 已同步给 TA' : ''));
+}
+async function flushPending(){
+  let pending = null;
+  try { pending = JSON.parse(localStorage.getItem(KEY + '-pending') || 'null'); } catch (error) {}
+  if (!pending) return;
+  try {
+    await pantryWrite(pending);
+    localStorage.removeItem(KEY + '-pending');
+    toast('刚才那条已经同步给 TA 了 ♡');
+  } catch (error) {}
 }
 async function addRecord(group, item, okMsg){
   try {
@@ -1350,6 +1376,7 @@ async function refreshFromCloud(){
   if (!cloudMode) return;
   if (document.hidden) return;
   if (!$('login').classList.contains('hidden')) return;
+  if (pantryOn()) await flushPending();
   const active = document.activeElement;
   if (active && active.closest && active.closest('#site') && /INPUT|TEXTAREA|SELECT/.test(active.tagName)) return;
   try {
