@@ -1,39 +1,10 @@
 name: sync-files
 on:
-  push:
-    paths:
-      - '.github/workflows/sync-files.yml'
   workflow_dispatch:
 permissions:
-  contents: write
-  pages: write
+  contents: read
 jobs:
-  sync:
-    if: github.actor != 'github-actions[bot]'
+  noop:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: download optimized assets
-        run: |
-          curl -fL --retry 3 --max-time 180 "https://aka.doubaocdn.com/s/q7v9L2CoVT" -o index.html
-          curl -fL --retry 3 --max-time 180 "https://aka.doubaocdn.com/s/qRYNnWUBKx" -o bear-soft.jpg
-          curl -fL --retry 3 --max-time 300 "https://aka.doubaocdn.com/s/0zHQDeRQGS" -o our-song-lite.mp3
-          curl -fL --retry 3 --max-time 60 "https://aka.doubaocdn.com/s/n6759YjnEo" -o photos/manifest.json
-          ls -lh index.html bear-soft.jpg our-song-lite.mp3 photos/manifest.json
-      - name: drop old heavy assets
-        run: |
-          rm -f our-song.mp3
-      - name: commit and push
-        run: |
-          git config user.name "sync-bot"
-          git config user.email "sync-bot@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet || git commit -m "perf: lazy photos, lighter bg/music, idle fireworks"
-          git push origin HEAD:main
-          git push -f origin HEAD:gh-pages
-      - name: trigger pages build
-        run: |
-          sleep 5
-          curl -sS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds" -d '{}'
+      - run: echo "sync-files is idle"
