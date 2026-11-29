@@ -1,0 +1,19 @@
+name: publish-photos
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: push current main to gh-pages
+        run: git push -f origin HEAD:gh-pages
+      - name: request pages rebuild
+        run: |
+          sleep 5
+          curl -sS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds" -d '{}' | head -c 600

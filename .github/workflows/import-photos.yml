@@ -1,43 +1,8 @@
 name: import-photos
-
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/import-photos.yml']
   workflow_dispatch:
-
-permissions:
-  contents: write
-  pages: write
-
 jobs:
-  import:
+  noop:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Download photo pack
-        run: |
-          curl -fL --retry 3 --max-time 300 "https://aka.doubaocdn.com/s/QUwOUv9QmA" -o /tmp/pack.zip
-          ls -l /tmp/pack.zip
-      - name: Replace photos
-        run: |
-          mkdir -p photos
-          cd photos
-          find . -maxdepth 1 -name 'p*.jpg' -delete
-          unzip -o /tmp/pack.zip
-          ls | wc -l
-      - name: Commit and publish
-        run: |
-          cd "$GITHUB_WORKSPACE"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A photos
-          git diff --cached --quiet || git commit -m "替换为更小的缩略图"
-          git push origin HEAD:main
-          git push -f origin HEAD:gh-pages
-      - name: Request Pages rebuild
-        run: |
-          sleep 5
-          curl -sS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/${{ github.repository }}/pages/builds" -d '{}' | head -c 600
+      - run: echo "已废弃：请使用 publish-photos 发布新照片"
