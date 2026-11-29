@@ -187,8 +187,15 @@ body{overflow-x:clip}
 <style id="share-patch">
 .memory-panel .memory-sky{max-width:min(100%,620px);margin:0 auto;aspect-ratio:1/1;border:6px solid #fffdf9;border-radius:18px;box-shadow:0 20px 48px #c989ad33}
 .memory-sky::before{background-size:cover;background-position:center;filter:none}
-</style>
-</head>
+.photo-wall{position:absolute;inset:18px 40px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;align-content:start;padding:6px;z-index:1;scrollbar-width:thin}
+.photo-wall .wall-item{margin:0;background:#fffdf9;border:1px solid #fff7f8;border-radius:4px;padding:6px 6px 18px;box-shadow:3px 6px 12px #42316a4d;transform:rotate(-1.6deg)}
+.photo-wall .wall-item:nth-child(3n+2){transform:rotate(1.8deg)}
+.photo-wall .wall-item:nth-child(4n+3){transform:rotate(-2.4deg)}
+.photo-wall .wall-open{display:block;width:100%;padding:0;background:none;border:0;cursor:zoom-in;line-height:0}
+.photo-wall img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:2px}
+.wall-empty{position:absolute;inset:auto 10% 11%;text-align:center;border-radius:16px;background:#fffdfaeb;padding:14px 18px;color:#735568;font-size:13px;z-index:1;margin:0}
+.memory-sky.has-photos::before{filter:blur(clamp(1px,.25vw,2.5px))}
+</style></head>
 <body>
 <div id="horoscope">
   <button type="button" id="horoscopeToggle" class="soft-btn" aria-expanded="false" aria-controls="horoscopePanel">每日星座运势</button>
@@ -235,12 +242,22 @@ body{overflow-x:clip}
   </form>
   <ul class="record-list" id="anniversaryList"></ul>
 </section>
-<div class="section-title" id="moments"><h2 id="memoriesTitle">Our Memories</h2><p>九宫格里，最中间的那一格是我们</p></div>
+<div class="section-title" id="moments"><h2 id="memoriesTitle">Our Memories</h2><p>把我们的照片，一张张贴成拍立得墙</p></div>
 <section class="panel memory-panel" aria-labelledby="memoriesTitle">
-  <div class="memory-sky" id="photoCarousel" aria-label="我们的九宫格插画">
+  <div class="memory-sky" id="photoCarousel" aria-label="我们的照片墙">
     <div class="memory-snow" id="memorySnow" aria-hidden="true"></div>
+    <div class="photo-wall" id="photoWall" hidden></div>
+    <p class="wall-empty" id="wallEmpty">照片还在整理中，很快就有我们的合照 ♡</p>
   </div>
 </section>
+<dialog id="photoPreview" aria-label="照片预览">
+  <div class="preview-decor" aria-hidden="true"><span>♡</span><span>♡</span><span>✦</span><span>✧</span></div>
+  <form method="dialog"><button class="soft-btn" autofocus>关闭</button></form>
+  <button class="preview-arrow" id="previewPrevious" type="button" aria-label="上一张大图">‹</button>
+  <img id="previewImage" alt="">
+  <button class="preview-arrow" id="previewNext" type="button" aria-label="下一张大图">›</button>
+  <span id="previewCounter" aria-live="polite"></span>
+</dialog>
 <div class="section-title" id="wishes"><h2>心愿清单</h2><p>继续创造属于我们的故事</p></div>
 <section class="panel">
   <form id="wishForm" class="record-form">
@@ -575,6 +592,90 @@ function renderAllLists(){
   renderMail();
 }
 
+/* ───────── 照片墙：自动读取仓库 photos/ 目录，加照片只需往文件夹里放图 ───────── */
+const PHOTO_API = 'https://api.github.com/repos/CSL-MAX548/lin-zhuo-love/contents/photos';
+const PHOTO_PATTERN = /\.(jpe?g|png|webp|gif|avif|bmp)$/i;
+let galleryPhotos = [];
+let galleryIndex = 0;
+
+async function loadPhotoNames(){
+  try {
+    const res = await fetch(PHOTO_API + '?ts=' + Date.now(), {cache: 'no-store'});
+    if (!res.ok) return [];
+    const list = await res.json();
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter(file => file && file.type === 'file' && PHOTO_PATTERN.test(file.name))
+      .map(file => file.name)
+      .sort((a, b) => a.localeCompare(b, 'zh-CN', {numeric: true}));
+  } catch (error) {
+    return [];
+  }
+}
+
+function paintPhotos(names){
+  galleryPhotos = names.map(name => ({name, src: 'photos/' + encodeURIComponent(name)}));
+  const wall = $('photoWall');
+  wall.replaceChildren();
+  if (!galleryPhotos.length) {
+    wall.hidden = true;
+    $('wallEmpty').hidden = false;
+    $('photoCarousel').classList.remove('has-photos');
+    return;
+  }
+  galleryPhotos.forEach((photo, index) => {
+    const item = element('figure', '', 'wall-item');
+    const open = element('button', '', 'wall-open');
+    open.type = 'button';
+    open.setAttribute('aria-label', '查看 ' + photo.name);
+    const image = element('img');
+    image.src = photo.src;
+    image.alt = photo.name;
+    image.loading = 'lazy';
+    open.append(image);
+    open.onclick = () => openPreview(index);
+    item.append(open);
+    wall.append(item);
+  });
+  wall.hidden = false;
+  $('wallEmpty').hidden = true;
+  $('photoCarousel').classList.add('has-photos');
+}
+
+async function renderPhotos(){ paintPhotos(await loadPhotoNames()); }
+
+const preview = $('photoPreview');
+function sizePreview(){
+  const box = $('photoCarousel').getBoundingClientRect();
+  preview.style.setProperty('--preview-wall-width', box.width + 'px');
+  preview.style.setProperty('--preview-wall-height', box.height + 'px');
+}
+function showPreviewPhoto(){
+  const photo = galleryPhotos[galleryIndex];
+  if (!photo) return;
+  $('previewImage').src = photo.src;
+  $('previewImage').alt = photo.name;
+  $('previewCounter').textContent = (galleryIndex + 1) + ' / ' + galleryPhotos.length;
+  const single = galleryPhotos.length < 2;
+  $('previewPrevious').hidden = single;
+  $('previewNext').hidden = single;
+  $('previewCounter').hidden = single;
+}
+function openPreview(index){
+  galleryIndex = index;
+  sizePreview();
+  showPreviewPhoto();
+  if (typeof preview.showModal === 'function') preview.showModal();
+}
+$('previewPrevious').onclick = () => { galleryIndex = (galleryIndex - 1 + galleryPhotos.length) % galleryPhotos.length; showPreviewPhoto(); };
+$('previewNext').onclick = () => { galleryIndex = (galleryIndex + 1) % galleryPhotos.length; showPreviewPhoto(); };
+preview.addEventListener('close', () => $('previewImage').removeAttribute('src'));
+preview.addEventListener('click', event => {
+  if (event.target !== preview) return;
+  const box = preview.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) preview.close();
+});
+
 /* ───────── 表单 ───────── */
 function bindRecordForm(id, group, build, successMsg){
   $(id).onsubmit = async event => {
@@ -818,6 +919,7 @@ if (CLOUD_URL) setInterval(refreshFromCloud, 20000);
 
 initStorage().then(() => {
   renderAllLists();
+  renderPhotos();
   if (!$('site').classList.contains('hidden')) renderClock();
 });
 setInterval(() => {
