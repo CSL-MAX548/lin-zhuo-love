@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   sync:
@@ -21,12 +22,24 @@ jobs:
           curl -fsSL --retry 3 --retry-delay 3 --max-time 120 -o index.html "https://aka.doubaocdn.com/s/7VICtTbhcm"
           curl -fsSL --retry 3 --retry-delay 3 --max-time 120 -o photos/01-ours.jpg "https://aka.doubaocdn.com/s/dQQEnJ8olE"
           ls -l index.html photos/01-ours.jpg
-      - name: Commit and cleanup
+      - name: Point Pages to main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          echo "PUT pages source -> main"
+          curl -sS -X PUT \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/CSL-MAX548/lin-zhuo-love/pages \
+            -d '{"source":{"branch":"main","path":"/"}}' | head -c 600
+          echo
+      - name: Commit
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html photos
-          git diff --cached --quiet || git commit -m "更新照片墙页面与首张照片 [skip ci]"
+          git diff --cached --quiet || git commit -m "更新照片墙页面与首张照片"
           git push
-          git push origin --delete gh-pages || true
