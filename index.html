@@ -932,12 +932,12 @@ const PHOTO_PATTERN = /\.(jpe?g|png|webp|gif|avif|bmp)$/i;
 let galleryPhotos = [];
 let galleryIndex = 0;
 
-const PHOTO_CACHE_KEY = KEY + '-photos';
+const PHOTO_CACHE_KEY = KEY + '-photos-v2';
 const PHOTO_CACHE_MS = 15 * 60 * 1000;
 
 function fallbackPhotoNames(){
-  const names = ['01-ours.jpg'];
-  for (let i = 1; i <= 220; i++) names.push('p' + String(i).padStart(3, '0') + '.jpg');
+  const names = [];
+  for (let i = 1; i <= 169; i++) names.push('p' + String(i).padStart(3, '0') + '.jpg');
   return names;
 }
 function cachedPhotoNames(){
