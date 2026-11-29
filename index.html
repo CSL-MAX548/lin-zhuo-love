@@ -1069,17 +1069,20 @@ let photosPainted = false;
 let photosObserver = null;
 function deferPhotos(){
   if (photosPainted) return;
-  const target = $('photoCarousel') || $('photoWall');
+  const target = $('moments') || $('photoCarousel') || $('photoWall');
   if (!target) { photosPainted = true; renderPhotos(); return; }
   if ('IntersectionObserver' in window) {
     photosObserver = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) {
         photosPainted = true;
         photosObserver.disconnect();
+        photosPainted = true;
         renderPhotos();
       }
-    }, {rootMargin: '700px 0px'});
+    }, {rootMargin: '600px 0px'});
     photosObserver.observe(target);
+    /* 兜底：万一观察器没触发（比如锚点直接跳过来），6 秒后也渲染一次 */
+    setTimeout(() => { if (!photosPainted) { photosPainted = true; renderPhotos(); } }, 6000);
   } else {
     photosPainted = true;
     renderPhotos();
