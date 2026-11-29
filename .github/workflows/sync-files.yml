@@ -1,10 +1,40 @@
 name: sync-files
 on:
+  push:
+    paths:
+      - '.github/workflows/sync-files.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+  pages: write
 jobs:
-  noop:
+  sync:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
-      - run: echo "sync-files is idle"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: download assets
+        run: |
+          curl -fL --retry 3 --max-time 180 "https://aka.doubaocdn.com/s/azL6coRCwF" -o index.html
+          curl -fL --retry 3 --max-time 300 "https://aka.doubaocdn.com/s/ev6Y3otTAo" -o pack.zip
+      - name: replace photos
+        run: |
+          rm -rf photos
+          mkdir -p photos
+          unzip -o -q pack.zip -d photos
+          rm -f pack.zip
+          ls photos | wc -l
+      - name: commit and push
+        run: |
+          git config user.name "sync-bot"
+          git config user.email "sync-bot@users.noreply.github.com"
+          git add -A index.html photos
+          git diff --cached --quiet || git commit -m "feat: new photo wall (2026-05/06 trips, 169 photos)"
+          git push origin HEAD:main
+          git push -f origin HEAD:gh-pages
+      - name: trigger pages build
+        run: |
+          sleep 5
+          curl -sS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/pages/builds" -d '{}'
