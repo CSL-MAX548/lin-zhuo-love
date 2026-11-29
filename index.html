@@ -196,7 +196,8 @@ body{overflow-x:clip}
 .memory-sky::before{background-size:cover;background-position:center;filter:none}
 .photo-wall{position:absolute;inset:14px 0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:4px 0;z-index:1}
 .drift-row{flex:1;min-height:0;display:flex;align-items:center;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.drift-track{display:flex;width:max-content;will-change:transform;animation:drift 54s linear infinite}
+.drift-track{display:flex;width:max-content;will-change:transform;animation:drift 54s linear infinite;transition:opacity .3s ease}
+.drift-track.swapping{opacity:.32}
 .lane-1 .drift-track{animation-duration:68s;animation-direction:reverse}
 .lane-2 .drift-track{animation-duration:60s}
 .drift-row:hover .drift-track,.drift-row:focus-within .drift-track{animation-play-state:paused}
@@ -614,10 +615,16 @@ async function loadPhotoNames(){
   }
 }
 
+const WINDOW_SIZE = 8;
+const WINDOW_INTERVAL = 26000;
+let driftTimers = [];
+
 function paintPhotos(names){
   galleryPhotos = names.map(name => ({name, src: 'photos/' + encodeURIComponent(name)}));
   const wall = $('photoWall');
   wall.replaceChildren();
+  driftTimers.forEach(id => clearInterval(id));
+  driftTimers = [];
   if (!galleryPhotos.length) {
     wall.hidden = true;
     $('wallEmpty').hidden = false;
@@ -625,37 +632,58 @@ function paintPhotos(names){
     return;
   }
   const indexOf = name => galleryPhotos.findIndex(photo => photo.name === name);
-  const photoCard = (name, interactive) => {
+  const photoCard = name => {
     const item = element('figure', '', 'wall-item');
     const open = element('button', '', 'wall-open');
     open.type = 'button';
-    open.setAttribute('aria-label', '查看 ' + name);
-    if (!interactive) open.tabIndex = -1;
     const image = element('img');
     image.src = 'photos/' + encodeURIComponent(name);
-    image.alt = interactive ? name : '';
-    image.loading = 'lazy';
+    image.alt = '';
+    image.decoding = 'async';
     open.append(image);
-    open.onclick = () => openPreview(indexOf(name));
+    open.onclick = () => openPreview(indexOf(image.dataset.name || name));
+    image.dataset.name = name;
     item.append(open);
     return item;
   };
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (let row = 0; row < 3; row++) {
+    const own = names.filter((_, i) => i % 3 === row);
+    const list = own.length ? own : names;
     const lane = element('div', '', 'drift-row lane-' + row);
     const track = element('div', '', 'drift-track');
-    const own = names.filter((_, i) => i % 3 === row);
-    const source = own.length ? own : names;
-    const seq = [];
-    const count = Math.max(4, source.length);
-    for (let i = 0; i < count; i++) seq.push(source[i % source.length]);
+    const cards = [];
     for (let copy = 0; copy < 2; copy++) {
       const group = element('div', '', 'drift-group');
       if (copy) group.setAttribute('aria-hidden', 'true');
-      for (const name of seq) group.append(photoCard(name, copy === 0));
+      for (let i = 0; i < Math.min(WINDOW_SIZE, list.length); i++) {
+        const card = photoCard(list[i % list.length]);
+        if (copy) card.children[0].tabIndex = -1;
+        group.append(card);
+        cards.push({image: card.children[0].children[0], open: card.children[0]});
+      }
       track.append(group);
     }
     lane.append(track);
     wall.append(lane);
+    const state = {list, offset: 0, cards};
+    const rotate = () => {
+      state.offset = (state.offset + WINDOW_SIZE) % list.length;
+      track.classList.add('swapping');
+      setTimeout(() => {
+        state.cards.forEach((card, i) => {
+          const name = list[(state.offset + i % WINDOW_SIZE) % list.length];
+          if (card.image.getAttribute('src') !== 'photos/' + encodeURIComponent(name)) {
+            card.image.src = 'photos/' + encodeURIComponent(name);
+            card.image.dataset.name = name;
+          }
+        });
+        track.classList.remove('swapping');
+      }, 320);
+    };
+    if (!reduced && names.length > WINDOW_SIZE) {
+      driftTimers.push(setInterval(rotate, WINDOW_INTERVAL + row * 4000));
+    }
   }
   wall.hidden = false;
   $('wallEmpty').hidden = true;
