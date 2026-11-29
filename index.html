@@ -195,7 +195,8 @@ body{overflow-x:clip}
 </style>
 <style id="share-patch">
 .memory-panel .memory-sky{max-width:min(100%,620px);margin:0 auto;aspect-ratio:1/1;border:6px solid #fffdf9;border-radius:18px;box-shadow:0 20px 48px #c989ad33}
-.memory-sky::before{background-size:cover;background-position:center;filter:none}
+.memory-sky::before{background-size:cover;background-position:center;filter:none;opacity:.88}
+.memory-sky::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(115% 85% at 50% 48%,#fffdfa00 34%,#f9ecf2b8 100%)}
 .photo-wall{position:absolute;inset:14px 0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:4px 0;z-index:1}
 .drift-row{flex:1;min-height:0;display:flex;align-items:center;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .drift-track{display:flex;width:max-content;will-change:transform;animation:drift 54s linear infinite;transition:opacity .3s ease}
