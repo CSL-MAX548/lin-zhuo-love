@@ -99,6 +99,13 @@ header{padding-right:160px}
 :is(#wishList,#completedWishList,#anniversaryList) .record-row label{flex-basis:100%;white-space:pre-wrap}
 :is(#wishList,#completedWishList,#anniversaryList) .record-row button{margin-left:auto;padding:5px 12px}
 :is(#wishList,#completedWishList,#anniversaryList) .empty{background:none;border:0}
+.wish-check{display:flex;gap:9px;align-items:flex-start;cursor:pointer;font-weight:600;line-height:1.55}
+.wish-check input{width:19px;height:19px;margin:2px 0 0;flex:none;accent-color:#c96b8c;cursor:pointer}
+.wish-check input:focus-visible{outline:2px solid #c96b8c;outline-offset:2px}
+.wish-done-title{margin:22px 4px 4px;font-weight:700;color:#7a4c5e;letter-spacing:.08em}
+#completedWishList li:not(.empty){filter:saturate(.72);opacity:.9}
+#completedWishList .wish-check span{text-decoration:line-through;text-decoration-color:#a98b95;text-decoration-thickness:1.5px}
+#completedWishList .record-meta{margin-top:8px}
 
 .memory-sky{width:100%;height:auto;aspect-ratio:1 / 1;min-height:0;padding:0;display:block}
 .memory-sky .photo .photo-preview-button{min-height:0;overflow:hidden;background:#f8e9f0;cursor:zoom-in}
@@ -265,6 +272,8 @@ body{overflow-x:clip}
     <button class="primary" type="submit">添加心愿</button>
   </form>
   <ul class="record-list" id="wishList" aria-label="心愿清单"></ul>
+  <div class="wish-done-title" id="completedWishTitle" hidden>已完成的心愿 ♡</div>
+  <ul class="record-list" id="completedWishList" aria-label="已完成的心愿" hidden></ul>
 </section>
 <div class="section-title" id="mailbox"><h2>私密信箱</h2><p>写一封留给未来的信</p></div>
 <section class="panel">
@@ -499,8 +508,46 @@ function updateAnniversaryTimers(now){
   }
 }
 
+function wishRow(item){
+  const li = element('li');
+  const row = element('div', '', 'record-row');
+  const label = element('label', '', 'wish-check');
+  const box = element('input');
+  box.type = 'checkbox';
+  box.checked = !!item.done;
+  box.setAttribute('aria-label', '标记心愿“' + (item.title || '') + '”为已完成');
+  box.addEventListener('change', () => toggleWish(item.id, box.checked));
+  label.append(box, element('span', item.title));
+  row.append(label);
+  if (item.done && item.doneAt) {
+    row.append(element('div', '完成于 ' + DATE_LABEL.format(new Date(item.doneAt)), 'record-meta'));
+  }
+  li.append(row);
+  return li;
+}
+
+async function toggleWish(id, done){
+  try {
+    const latest = await readRecords();
+    const wishes = (latest.wishes || []).map(wish =>
+      wish.id === id ? {...wish, done, doneAt: done ? new Date().toISOString() : ''} : wish);
+    await commit({...latest, wishes}, done ? '心愿达成，恭喜你们 ♡' : '已放回心愿清单');
+  } catch (error) {
+    toast('保存失败了，等一会儿再试一次');
+    renderWishes();
+  }
+}
+
 function renderWishes(){
-  fillList('wishList', records.wishes.map(item => recordRow(item)), '还没有心愿，写下第一个想一起完成的事吧。');
+  const wishes = records.wishes || [];
+  const pending = wishes.filter(item => !item.done);
+  const done = wishes.filter(item => item.done)
+    .sort((a, b) => String(b.doneAt || '').localeCompare(String(a.doneAt || '')));
+  fillList('wishList', pending.map(wishRow),
+    wishes.length ? '心愿都完成啦，再去许一个新的吧 ♡' : '还没有心愿，写下第一个想一起完成的事吧。');
+  $('completedWishTitle').hidden = !done.length;
+  $('completedWishList').hidden = !done.length;
+  fillList('completedWishList', done.map(wishRow), '');
 }
 
 function mailOpenDate(day, time = '00:00'){
