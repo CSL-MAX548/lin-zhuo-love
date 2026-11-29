@@ -323,9 +323,12 @@ const START = new Date(2026, 1, 12);
 const $ = id => document.getElementById(id);
 const KEY = 'lin-zhuo-love-site-v1';
 /* ── 数据存放位置 ──
-   留空：内容只保存在访客自己的浏览器里（各看各的）。
-   填入 Firebase Realtime Database 地址后，自动变成「所有人共享」：谁添加的内容大家都能看到。
-   例：const CLOUD_URL = 'https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app'; */
+   两项都留空：内容只保存在访客自己的浏览器里（各看各的）。
+   填入 Supabase 项目地址与 anon key 后，自动变成「所有人共享」：谁添加的内容大家都能看到，20 秒自动刷新。 */
+const SUPA_URL = '';
+const SUPA_KEY = '';
+const SUPA_TABLE = 'records';
+/* 备用：也可以填 Firebase Realtime Database 地址（如 https://xxx-default-rtdb.firebaseio.com） */
 const CLOUD_URL = '';
 const DATE_LABEL = new Intl.DateTimeFormat('zh-CN', {year:'numeric', month:'long', day:'numeric'});
 const DEFAULT_RECORDS = {
@@ -355,6 +358,34 @@ function newId(){ return Date.now().toString(36) + '-' + Math.random().toString(
 
 /* ───────── 存储层 ───────── */
 function cloudBase(){ return CLOUD_URL.replace(/\/+$/, ''); }
+function supaOn(){ return !!(SUPA_URL && SUPA_KEY); }
+function supaBase(){ return SUPA_URL.replace(/\/+$/, ''); }
+function supaHeaders(extra){
+  return Object.assign({
+    'apikey': SUPA_KEY,
+    'Authorization': 'Bearer ' + SUPA_KEY
+  }, extra || {});
+}
+async function supaRead(){
+  const res = await fetch(supaBase() + '/rest/v1/' + SUPA_TABLE + '?id=eq.main&select=data', {
+    headers: supaHeaders({'Accept': 'application/json'}), cache: 'no-store'
+  });
+  if (!res.ok) throw new Error('supa read ' + res.status);
+  const rows = await res.json();
+  if (!rows.length || !rows[0] || !rows[0].data) return JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+  return normalize(rows[0].data);
+}
+async function supaWrite(next){
+  const res = await fetch(supaBase() + '/rest/v1/' + SUPA_TABLE, {
+    method: 'POST',
+    headers: supaHeaders({
+      'Content-Type': 'application/json',
+      'Prefer': 'resolution=merge-duplicates,return=minimal'
+    }),
+    body: JSON.stringify({id: 'main', data: next, updated_at: new Date().toISOString()})
+  });
+  if (!res.ok) throw new Error('supa write ' + res.status);
+}
 function normalizeAnswers(value){
   if (!value) return [];
   if (Array.isArray(value)) return value.filter(item => item && typeof item === 'object');
@@ -381,6 +412,7 @@ function normalize(raw){
 }
 
 async function readRecords(){
+  if (cloudMode && supaOn()) return supaRead();
   if (cloudMode) {
     const res = await fetch(cloudBase() + '/records.json?ts=' + Date.now(), {cache: 'no-store'});
     if (!res.ok) throw new Error('cloud read ' + res.status);
@@ -394,6 +426,10 @@ async function readRecords(){
 }
 
 async function writeRecords(next){
+  if (cloudMode && supaOn()) {
+    await supaWrite(next);
+    return;
+  }
   if (cloudMode) {
     const res = await fetch(cloudBase() + '/records.json', {
       method: 'PUT',
@@ -407,6 +443,18 @@ async function writeRecords(next){
 }
 
 async function initStorage(){
+  if (supaOn()) {
+    try {
+      cloudMode = true;
+      records = await supaRead();
+      return;
+    } catch (error) {
+      cloudMode = false;
+      records = await readRecords();
+      toast('云端暂时连不上，已改用本机存储');
+      return;
+    }
+  }
   if (!CLOUD_URL) {
     records = await readRecords();
     return;
@@ -961,7 +1009,7 @@ async function refreshFromCloud(){
     renderAllLists();
   } catch (error) {}
 }
-if (CLOUD_URL) setInterval(refreshFromCloud, 20000);
+if (CLOUD_URL || supaOn()) setInterval(refreshFromCloud, 20000);
 
 initStorage().then(() => {
   renderAllLists();
