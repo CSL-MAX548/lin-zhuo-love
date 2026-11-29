@@ -1,0 +1,29 @@
+name: sync-files
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download files
+        run: |
+          curl -fsSL -o index.html "https://aka.doubaocdn.com/s/GADWj0WQMl"
+          mkdir -p photos
+          curl -fsSL -o photos/01-ours.jpg "https://aka.doubaocdn.com/s/KUdH2mPOs7"
+      - name: Commit and cleanup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html photos
+          git diff --cached --quiet || git commit -m "更新照片墙页面与首张照片 [skip ci]"
+          git push
+          git push origin --delete gh-pages || true
