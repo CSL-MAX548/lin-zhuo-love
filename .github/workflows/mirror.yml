@@ -1,8 +1,12 @@
 name: mirror-to-pages
 
+# 普通改动（改 index.html、文案等）自动把 main 镜像到 gh-pages。
+# photos/** 交给 publish-photos 处理（压缩 + 重建清单），这里跳过避免两边抢着推。
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'photos/**'
   workflow_dispatch:
 
 permissions:
