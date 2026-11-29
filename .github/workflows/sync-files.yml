@@ -1,13 +1,24 @@
 name: sync-files
-# 已停用：内容已直接提交到仓库，保留空文件占位以便清理
+
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  noop:
+  sync:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "nothing to do"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download updated index.html
+        run: curl -fL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/Xxh4gPHIwl" -o index.html
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "情书日期改为 2026 年"
+          git push origin HEAD:main
