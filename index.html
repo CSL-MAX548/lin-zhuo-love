@@ -194,12 +194,22 @@ body{overflow-x:clip}
 <style id="share-patch">
 .memory-panel .memory-sky{max-width:min(100%,620px);margin:0 auto;aspect-ratio:1/1;border:6px solid #fffdf9;border-radius:18px;box-shadow:0 20px 48px #c989ad33}
 .memory-sky::before{background-size:cover;background-position:center;filter:none}
-.photo-wall{position:absolute;inset:18px 40px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;align-content:start;padding:6px;z-index:1;scrollbar-width:thin}
-.photo-wall .wall-item{margin:0;background:#fffdf9;border:1px solid #fff7f8;border-radius:4px;padding:6px 6px 18px;box-shadow:3px 6px 12px #42316a4d;transform:rotate(-1.6deg)}
-.photo-wall .wall-item:nth-child(3n+2){transform:rotate(1.8deg)}
-.photo-wall .wall-item:nth-child(4n+3){transform:rotate(-2.4deg)}
+.photo-wall{position:absolute;inset:14px 0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:4px 0;z-index:1}
+.drift-row{flex:1;min-height:0;display:flex;align-items:center;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.drift-track{display:flex;width:max-content;will-change:transform;animation:drift 54s linear infinite}
+.lane-1 .drift-track{animation-duration:68s;animation-direction:reverse}
+.lane-2 .drift-track{animation-duration:60s}
+.drift-row:hover .drift-track,.drift-row:focus-within .drift-track{animation-play-state:paused}
+.drift-group{display:flex;align-items:center;gap:18px;padding-right:18px}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.photo-wall .wall-item{margin:0;flex:none;width:clamp(78px,16vw,126px);background:#fffdf9;border:1px solid #fff7f8;border-radius:4px;padding:5px 5px 15px;box-shadow:3px 6px 12px #42316a4d;rotate:var(--tilt,-2deg);animation:bob 5.6s ease-in-out infinite;animation-delay:var(--bob-delay,0s)}
+.photo-wall .wall-item:nth-child(3n+2){--tilt:2.4deg;--bob-delay:-1.9s}
+.photo-wall .wall-item:nth-child(4n+3){--tilt:-3deg;--bob-delay:-3.6s}
+.photo-wall .wall-item:nth-child(5n+4){--tilt:1.2deg;--bob-delay:-4.7s}
+@keyframes bob{0%,100%{translate:0 -3px}50%{translate:0 4px}}
 .photo-wall .wall-open{display:block;width:100%;padding:0;background:none;border:0;cursor:zoom-in;line-height:0}
-.photo-wall img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:2px}
+.photo-wall img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:2px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.drift-track,.photo-wall .wall-item{animation:none}}
 .wall-empty{position:absolute;inset:auto 10% 11%;text-align:center;border-radius:16px;background:#fffdfaeb;padding:14px 18px;color:#735568;font-size:13px;z-index:1;margin:0}
 .memory-sky.has-photos::before{filter:blur(clamp(1px,.25vw,2.5px))}
 </style></head>
@@ -223,7 +233,6 @@ body{overflow-x:clip}
     <h1>OUR LITTLE UNIVERSE</h1>
     <p>林 · 卓 的专属浪漫星球</p>
     <button class="primary" id="enterButton" type="button" style="width:100%;margin-top:20px">进入我们的世界 ♡</button>
-    <p class="small-note" style="margin-top:16px">这里的故事谁都可以看。<br>你也可以留下纪念日、心愿、私密信件，提出问题或回答一个问题。<br>除此之外的内容不可修改 ♡</p>
   </div>
 </div>
 <div id="site" class="hidden">
@@ -615,20 +624,39 @@ function paintPhotos(names){
     $('photoCarousel').classList.remove('has-photos');
     return;
   }
-  galleryPhotos.forEach((photo, index) => {
+  const indexOf = name => galleryPhotos.findIndex(photo => photo.name === name);
+  const photoCard = (name, interactive) => {
     const item = element('figure', '', 'wall-item');
     const open = element('button', '', 'wall-open');
     open.type = 'button';
-    open.setAttribute('aria-label', '查看 ' + photo.name);
+    open.setAttribute('aria-label', '查看 ' + name);
+    if (!interactive) open.tabIndex = -1;
     const image = element('img');
-    image.src = photo.src;
-    image.alt = photo.name;
+    image.src = 'photos/' + encodeURIComponent(name);
+    image.alt = interactive ? name : '';
     image.loading = 'lazy';
     open.append(image);
-    open.onclick = () => openPreview(index);
+    open.onclick = () => openPreview(indexOf(name));
     item.append(open);
-    wall.append(item);
-  });
+    return item;
+  };
+  for (let row = 0; row < 3; row++) {
+    const lane = element('div', '', 'drift-row lane-' + row);
+    const track = element('div', '', 'drift-track');
+    const own = names.filter((_, i) => i % 3 === row);
+    const source = own.length ? own : names;
+    const seq = [];
+    const count = Math.max(4, source.length);
+    for (let i = 0; i < count; i++) seq.push(source[i % source.length]);
+    for (let copy = 0; copy < 2; copy++) {
+      const group = element('div', '', 'drift-group');
+      if (copy) group.setAttribute('aria-hidden', 'true');
+      for (const name of seq) group.append(photoCard(name, copy === 0));
+      track.append(group);
+    }
+    lane.append(track);
+    wall.append(lane);
+  }
   wall.hidden = false;
   $('wallEmpty').hidden = true;
   $('photoCarousel').classList.add('has-photos');
