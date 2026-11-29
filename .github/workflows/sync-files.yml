@@ -1,6 +1,9 @@
 name: sync-files
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-files.yml']
   workflow_dispatch:
 
 permissions:
