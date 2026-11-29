@@ -19,21 +19,22 @@ jobs:
           fetch-depth: 0
       - name: Download photo pack
         run: |
-          curl -fL --retry 3 --max-time 300 "https://aka.doubaocdn.com/s/GeUaNVPhUZ" -o /tmp/pack.zip
+          curl -fL --retry 3 --max-time 300 "https://aka.doubaocdn.com/s/QUwOUv9QmA" -o /tmp/pack.zip
           ls -l /tmp/pack.zip
-      - name: Extract into photos
+      - name: Replace photos
         run: |
           mkdir -p photos
           cd photos
+          find . -maxdepth 1 -name 'p*.jpg' -delete
           unzip -o /tmp/pack.zip
-          rm -f IMG_20260503_163040.jpg
           ls | wc -l
       - name: Commit and publish
         run: |
+          cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A photos
-          git diff --cached --quiet || git commit -m "导入 220 张压缩照片"
+          git diff --cached --quiet || git commit -m "替换为更小的缩略图"
           git push origin HEAD:main
           git push -f origin HEAD:gh-pages
       - name: Request Pages rebuild
