@@ -213,6 +213,22 @@ body{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){.drift-track,.photo-wall .wall-item{animation:none}}
 .wall-empty{position:absolute;inset:auto 10% 11%;text-align:center;border-radius:16px;background:#fffdfaeb;padding:14px 18px;color:#735568;font-size:13px;z-index:1;margin:0}
 .memory-sky.has-photos::before{filter:blur(clamp(1px,.25vw,2.5px))}
+
+/* 管理入口：密码解锁后可删除记录 */
+.admin-toggle{position:fixed;left:16px;bottom:16px;z-index:22;width:36px;height:36px;border-radius:50%;border:1px solid #f6cee0;background:#fffbfef0;color:#c08aa2;font-size:16px;line-height:1;cursor:pointer;opacity:.32;transition:opacity .2s,color .2s}
+.admin-toggle:hover,.admin-toggle:focus-visible{opacity:1;color:#9b4f79}
+.admin-toggle.active{opacity:1;color:#fff;background:#c96b8c;border-color:#c96b8c}
+.admin-dialog{border:0;border-radius:18px;padding:24px 22px;background:#fff8fb;box-shadow:0 18px 46px #7a4c5e33;max-width:min(320px,88vw)}
+.admin-dialog::backdrop{background:#3a22304d}
+.admin-dialog h3{margin:0 0 6px;font-size:16px;color:#7a4c5e;letter-spacing:.06em}
+.admin-dialog .admin-hint{margin:0 0 14px;font-size:12.5px;color:#8a6b78}
+.admin-dialog input{width:100%;padding:11px 14px;border:1px solid #f2cadb;border-radius:12px;background:#fff;font:inherit;font-size:14px;color:#6b4a58}
+.admin-dialog input:focus-visible{outline:2px solid #c96b8c;outline-offset:1px}
+.admin-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.admin-actions button{font:inherit;font-size:13.5px;padding:9px 16px}
+.admin-row{display:flex;justify-content:flex-end;margin-top:8px}
+.admin-delete{border:1px solid #e7a2b8;background:#fff;color:#b0476b;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
+.admin-delete:hover{background:#fdeef3}
 </style></head>
 <body>
 <div id="horoscope">
@@ -317,6 +333,18 @@ body{overflow-x:clip}
 </main>
 </div>
 <div id="toast" class="toast hidden" role="status"></div>
+<button id="adminToggle" class="admin-toggle" type="button" title="管理入口" aria-label="管理入口">⚙</button>
+<dialog id="adminDialog" class="admin-dialog">
+  <form method="dialog">
+    <h3>管理入口</h3>
+    <p class="admin-hint">输入管理密码后可删除记录</p>
+    <input id="adminPass" type="password" placeholder="管理密码" autocomplete="off">
+    <div class="admin-actions">
+      <button value="cancel" class="soft-btn">取消</button>
+      <button value="ok" class="primary">进入</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 const START = new Date(2026, 1, 12);
@@ -632,6 +660,7 @@ function renderAnniversaries(){
     const row = recordRow(item);
     const timer = element('div', '', 'record-meta');
     row.append(timer);
+    appendAdminDelete(row, 'anniversaries', item.id);
     return {item, date, row, timer};
   });
   fillList('anniversaryList', anniversaryRows.map(entry => entry.row), '还没有纪念日，添加一个属于你们的日子吧。');
@@ -659,6 +688,7 @@ function wishRow(item){
   if (item.done && item.doneAt) {
     row.append(element('div', '完成于 ' + DATE_LABEL.format(new Date(item.doneAt)), 'record-meta'));
   }
+  appendAdminDelete(row, 'wishes', item.id);
   li.append(row);
   return li;
 }
@@ -711,6 +741,7 @@ function renderMail(){
       nextMailUnlock = Math.min(nextMailUnlock, +date);
       row.append(element('div', label + ' 可打开', 'record-meta'));
     }
+    appendAdminDelete(row, 'mail', item.id);
     return row;
   }), '这里还没有留给未来的信。');
 }
@@ -720,6 +751,68 @@ function renderAllLists(){
   renderWishes();
   renderMail();
 }
+
+/* ───────── 管理入口：密码解锁后可删除记录 ───────── */
+const ADMIN_HASH = '595438659c06eb28fb1e8e7fbdb692147aad59e2de657d67124242f53572003b';
+let adminMode = false;
+try { adminMode = sessionStorage.getItem(KEY + '-admin') === '1'; } catch (error) {}
+
+async function sha256(text){
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+function appendAdminDelete(row, group, id){
+  if (!adminMode) return;
+  const bar = element('div', '', 'admin-row');
+  const remove = element('button', '删除', 'admin-delete');
+  remove.type = 'button';
+  remove.addEventListener('click', () => removeRecord(group, id));
+  bar.append(remove);
+  row.append(bar);
+}
+async function removeRecord(group, id){
+  if (!adminMode) return;
+  const item = (records[group] || []).find(entry => entry.id === id);
+  if (!confirm('确认删除「' + (item && item.title ? item.title : '这条记录') + '」？')) return;
+  try {
+    const latest = await readRecords();
+    const next = Object.assign({}, latest, {[group]: (latest[group] || []).filter(entry => entry.id !== id)});
+    await commit(next, '已删除');
+  } catch (error) {
+    toast('删除失败了，等一会儿再试一次');
+  }
+}
+function setAdminMode(on){
+  adminMode = on;
+  try {
+    if (on) sessionStorage.setItem(KEY + '-admin', '1');
+    else sessionStorage.removeItem(KEY + '-admin');
+  } catch (error) {}
+  $('adminToggle').classList.toggle('active', on);
+  $('adminToggle').title = on ? '退出管理模式' : '管理入口';
+  renderAllLists();
+  toast(on ? '管理模式已开启，点记录上的「删除」即可' : '已退出管理模式');
+}
+$('adminToggle').onclick = () => {
+  if (adminMode) { setAdminMode(false); return; }
+  $('adminPass').value = '';
+  $('adminDialog').showModal();
+  setTimeout(() => $('adminPass').focus(), 60);
+};
+$('adminDialog').addEventListener('close', async () => {
+  if ($('adminDialog').returnValue !== 'ok') return;
+  const value = $('adminPass').value || '';
+  let matched = false;
+  try { matched = (await sha256(value)) === ADMIN_HASH; } catch (error) { matched = false; }
+  if (matched) setAdminMode(true);
+  else toast('密码不对，再试一次');
+});
+$('adminPass').addEventListener('keydown', event => {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  $('adminDialog').close('ok');
+});
+$('adminToggle').classList.toggle('active', adminMode);
 
 /* ───────── 照片墙：自动读取仓库 photos/ 目录，加照片只需往文件夹里放图 ───────── */
 const PHOTO_API = 'https://api.github.com/repos/CSL-MAX548/lin-zhuo-love/contents/photos';
