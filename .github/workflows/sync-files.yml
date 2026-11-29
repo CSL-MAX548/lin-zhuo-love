@@ -1,33 +1,13 @@
 name: sync-files
-
+# 已停用：保留空文件占位，避免误触发覆盖线上内容
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/sync-files.yml']
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
+  contents: read
 
 jobs:
-  sync:
+  noop:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Download updated index.html
-        run: curl -fL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/pHNu9LUW0m" -o index.html
-      - name: Commit and publish
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git diff --cached --quiet || git commit -m "照片墙分段轮播，避免一次加载过多"
-          git push origin HEAD:main
-          git push -f origin HEAD:gh-pages
-      - name: Request Pages rebuild
-        run: |
-          sleep 5
-          curl -sS -X POST -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/${{ github.repository }}/pages/builds" -d '{}' | head -c 300
+      - run: echo "nothing to do"
