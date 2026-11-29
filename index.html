@@ -11,7 +11,7 @@
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.34;background-image:radial-gradient(#fff 1.2px,transparent 1.2px);background-size:26px 26px;z-index:-1}
 button,input,textarea{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
 #login{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,rgba(255,239,246,.97),rgba(246,232,255,.97))}
-.login-card,.panel,.hero-card{background:var(--glass);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 55px rgba(190,112,151,.13);border-radius:28px}
+.login-card,.panel,.hero-card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 55px rgba(190,112,151,.13);border-radius:28px}
 .login-card{width:min(420px,100%);padding:38px 30px;text-align:center}.logo-heart{font-size:42px;animation:pulse 1.8s infinite}.login-card h1{font-family:Georgia,serif;font-weight:500;letter-spacing:3px;margin:10px 0 4px;color:#b75f87}.login-card p{color:var(--muted);font-size:14px}.field{width:100%;padding:14px 16px;border:1px solid #f1c9d9;border-radius:14px;background:#fff9fc;outline:none;color:var(--ink);margin:12px 0}.field:focus{border-color:var(--pink);box-shadow:0 0 0 3px #f8dce8}.primary{background:linear-gradient(110deg,#f3a0bf,#d88cbd);color:white;border-radius:999px;padding:13px 24px;box-shadow:0 8px 20px #e6a6c355}.primary:hover{filter:brightness(1.04);transform:translateY(-1px)}.small-note{font-size:12px;color:#b79aaa;line-height:1.7}
 header{max-width:1120px;margin:auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-family:Georgia,serif;font-size:21px;letter-spacing:2px;color:#b65f87}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{color:#9a7187;text-decoration:none;font-size:13px;padding:8px 12px;border-radius:30px}.nav a:hover{background:#fff8fb}
 main{max-width:1120px;margin:auto;padding:8px 24px 70px}.hero{min-height:430px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;border-radius:34px;background:linear-gradient(125deg,rgba(249,190,211,.82),rgba(222,193,238,.78)),radial-gradient(circle at 50% 30%,#fff,transparent 60%);box-shadow:0 20px 55px #c989ad33}
@@ -154,8 +154,7 @@ body{overflow-x:clip}
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background: url("bear-collage.jpg") center / contain no-repeat;
-  filter: blur(clamp(1px, .25vw, 2.5px));
+  background: url("bear-soft.jpg") center / contain no-repeat;
 }
 .memory-sky .photo-grid {
   height: min(100%, clamp(439px, calc(72vw - 11px), 694px));
@@ -212,7 +211,6 @@ body{overflow-x:clip}
 .photo-wall img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:2px;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.drift-track,.photo-wall .wall-item{animation:none}}
 .wall-empty{position:absolute;inset:auto 10% 11%;text-align:center;border-radius:16px;background:#fffdfaeb;padding:14px 18px;color:#735568;font-size:13px;z-index:1;margin:0}
-.memory-sky.has-photos::before{filter:blur(clamp(1px,.25vw,2.5px))}
 
 /* 管理入口：密码解锁后可删除记录 */
 .admin-toggle{position:fixed;left:16px;bottom:16px;z-index:22;width:36px;height:36px;border-radius:50%;border:1px solid #f6cee0;background:#fffbfef0;color:#c08aa2;font-size:16px;line-height:1;cursor:pointer;opacity:.32;transition:opacity .2s,color .2s}
@@ -350,7 +348,7 @@ body{overflow-x:clip}
 
 永远爱你 ♡</div></section>
 <div class="section-title" id="music"><h2>Our Little Melody</h2><p>让喜欢的旋律，陪伴你们的日常</p></div>
-<section class="panel"><div class="music-row"><div class="disc" id="disc"></div><div class="music-meta"><b id="musicName">陈奕迅 - 陪你度过漫长岁月</b><span id="musicStatus" role="status">点击播放背景音乐</span></div><button class="primary" id="playMusic">播放背景音乐</button></div><audio id="audio" loop></audio></section>
+<section class="panel"><div class="music-row"><div class="disc" id="disc"></div><div class="music-meta"><b id="musicName">陈奕迅 - 陪你度过漫长岁月</b><span id="musicStatus" role="status">点击播放背景音乐</span></div><button class="primary" id="playMusic">播放背景音乐</button></div><audio id="audio" loop preload="metadata"></audio></section>
 <div class="footer">Made with ♡ for Lin & Zhuo · FOREVER AND ALWAYS</div>
 </main>
 </div>
@@ -926,14 +924,15 @@ $('adminPass').addEventListener('keydown', event => {
 });
 $('adminToggle').classList.toggle('active', adminMode);
 
-/* ───────── 照片墙：自动读取仓库 photos/ 目录，加照片只需往文件夹里放图 ───────── */
+/* ───────── 照片墙：读取 photos/manifest.json（本地同站文件，秒开、无请求限额） ───────── */
+const PHOTO_MANIFEST = 'photos/manifest.json';
 const PHOTO_API = 'https://api.github.com/repos/CSL-MAX548/lin-zhuo-love/contents/photos';
 const PHOTO_PATTERN = /\.(jpe?g|png|webp|gif|avif|bmp)$/i;
 let galleryPhotos = [];
 let galleryIndex = 0;
 
 const PHOTO_CACHE_KEY = KEY + '-photos-v2';
-const PHOTO_CACHE_MS = 15 * 60 * 1000;
+const PHOTO_CACHE_MS = 24 * 60 * 60 * 1000;
 
 function fallbackPhotoNames(){
   const names = [];
@@ -947,24 +946,42 @@ function cachedPhotoNames(){
   } catch (error) {}
   return null;
 }
+function savePhotoNames(names){
+  try { localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify({at: Date.now(), names})); } catch (error) {}
+}
 
 async function loadPhotoNames(){
   const cached = cachedPhotoNames();
   if (cached) return cached;
+  /* 1) 同站 manifest：几 KB，Pages CDN 直出 */
+  try {
+    const res = await fetch(PHOTO_MANIFEST + '?ts=' + Date.now(), {cache: 'no-store'});
+    if (res.ok) {
+      const data = await res.json();
+      const raw = Array.isArray(data) ? data : (data && Array.isArray(data.names) ? data.names : null);
+      if (raw && raw.length) {
+        const names = raw.map(item => (typeof item === 'string' ? item : (item && item.name) || ''))
+          .filter(name => name && PHOTO_PATTERN.test(name))
+          .sort((a, b) => a.localeCompare(b, 'zh-CN', {numeric: true}));
+        if (names.length) { savePhotoNames(names); return names; }
+      }
+    }
+  } catch (error) {}
+  /* 2) 兜底：GitHub 目录接口（有请求限额，慢就慢在它） */
   try {
     const res = await fetch(PHOTO_API + '?ts=' + Date.now(), {cache: 'no-store'});
-    if (!res.ok) return cached || fallbackPhotoNames();
+    if (!res.ok) return fallbackPhotoNames();
     const list = await res.json();
-    if (!Array.isArray(list)) return cached || fallbackPhotoNames();
+    if (!Array.isArray(list)) return fallbackPhotoNames();
     const names = list
       .filter(file => file && file.type === 'file' && PHOTO_PATTERN.test(file.name))
       .map(file => file.name)
       .sort((a, b) => a.localeCompare(b, 'zh-CN', {numeric: true}));
     if (!names.length) return fallbackPhotoNames();
-    try { localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify({at: Date.now(), names})); } catch (error) {}
+    savePhotoNames(names);
     return names;
   } catch (error) {
-    return cached || fallbackPhotoNames();
+    return fallbackPhotoNames();
   }
 }
 
@@ -1044,6 +1061,26 @@ function paintPhotos(names){
 }
 
 async function renderPhotos(){ paintPhotos(await loadPhotoNames()); }
+let photosPainted = false;
+let photosObserver = null;
+function deferPhotos(){
+  if (photosPainted) return;
+  const target = $('photoCarousel') || $('photoWall');
+  if (!target) { photosPainted = true; renderPhotos(); return; }
+  if ('IntersectionObserver' in window) {
+    photosObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        photosPainted = true;
+        photosObserver.disconnect();
+        renderPhotos();
+      }
+    }, {rootMargin: '700px 0px'});
+    photosObserver.observe(target);
+  } else {
+    photosPainted = true;
+    renderPhotos();
+  }
+}
 
 const preview = $('photoPreview');
 function sizePreview(){
@@ -1204,11 +1241,13 @@ horoscope.addEventListener('keydown', event => {
 /* ───────── 音乐 ───────── */
 const audio = $('audio');
 audio.volume = 0.5;
-const builtInMusic = {name: '陈奕迅 - 陪你度过漫长岁月', url: 'our-song.mp3'};
+const builtInMusic = {name: '陈奕迅 - 陪你度过漫长岁月', url: 'our-song-lite.mp3'};
 let musicAttempt = 0;
 let wantsMusic = false;
+let musicRetried = false;
 function setMusic(track){
   musicAttempt++;
+  audio.preload = 'none';
   audio.src = track.url;
   $('musicName').textContent = track.name;
   showPlayback('点击播放背景音乐');
@@ -1227,11 +1266,24 @@ async function playBackgroundMusic(){
   wantsMusic = true;
   const attempt = ++musicAttempt;
   try {
+    audio.preload = 'auto';
     await audio.play();
+    musicRetried = false;
   } catch (error) {
     if (attempt !== musicAttempt || error.name === 'AbortError') return;
-    if (error.name === 'NotAllowedError') showPlayback('浏览器暂未允许自动播放，请点击播放');
-    else showPlayback('音乐暂时无法播放，请重试');
+    if (error.name === 'NotAllowedError') {
+      showPlayback('浏览器暂未允许自动播放，点一下播放按钮就行');
+    } else if (!musicRetried) {
+      musicRetried = true;
+      showPlayback('音乐还在加载，马上为你重试 ♡');
+      setTimeout(() => {
+        if (attempt !== musicAttempt || !wantsMusic) return;
+        audio.load();
+        audio.play().catch(() => showPlayback('音乐暂时无法播放，请重试'));
+      }, 2000);
+    } else {
+      showPlayback('音乐暂时无法播放，请重试');
+    }
   }
 }
 function toggleBackgroundMusic(){
@@ -1242,14 +1294,16 @@ setMusic(builtInMusic);
 $('playMusic').onclick = toggleBackgroundMusic;
 $('musicDockButton').onclick = toggleBackgroundMusic;
 audio.addEventListener('playing', () => showPlayback(''));
+audio.addEventListener('waiting', () => { if (wantsMusic) $('musicStatus').textContent = '音乐缓冲中…'; });
+audio.addEventListener('error', () => { if (!wantsMusic) return; showPlayback('音乐加载失败，点一下播放再试'); musicRetried = false; });
 audio.addEventListener('pause', () => showPlayback('背景音乐已暂停'));
 
 /* ───────── 烟花 & 飘心 ───────── */
-let fireworksStarted = false, fireworksCtx = null, fireworksItems = [];
+let fireworksStarted = false, fireworksCtx = null, fireworksItems = [], fireworksRaf = null;
 function resizeFireworksCanvas(){
   const canvas = $('fireworksCanvas');
   if (!canvas) return;
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.floor(window.innerWidth * ratio);
   canvas.height = Math.floor(window.innerHeight * ratio);
   fireworksCtx = canvas.getContext('2d');
@@ -1258,7 +1312,7 @@ function resizeFireworksCanvas(){
 function fireworkBurst(x, y){
   if (!$('site') || $('site').classList.contains('hidden')) return;
   const palette = ['#ff9fc5','#ffd3e4','#fff0a8','#d9b8ff','#ffffff','#f6a6d4','#ffc0a0'];
-  const count = 55 + Math.floor(Math.random() * 30);
+  const count = 38 + Math.floor(Math.random() * 18);
   for (let i = 0; i < count; i++) {
     const angle = Math.PI * 2 * i / count + (Math.random() - .5) * .12;
     const speed = 1.2 + Math.random() * 4.4;
@@ -1266,34 +1320,40 @@ function fireworkBurst(x, y){
       life: 48 + Math.random() * 35, max: 83, size: 1.2 + Math.random() * 2.2,
       color: palette[Math.floor(Math.random() * palette.length)]});
   }
+  if (!fireworksRaf && !document.hidden) fireworksRaf = requestAnimationFrame(fireworksTick);
+}
+function fireworksTick(){
+  if (!fireworksCtx) { fireworksRaf = null; return; }
+  if (document.hidden) { fireworksRaf = null; return; }
+  fireworksCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  for (let i = fireworksItems.length - 1; i >= 0; i--) {
+    const p = fireworksItems[i];
+    p.x += p.vx; p.y += p.vy; p.vy += .045; p.vx *= .992; p.vy *= .992; p.life--;
+    fireworksCtx.globalAlpha = Math.max(0, p.life / p.max);
+    fireworksCtx.fillStyle = p.color;
+    fireworksCtx.beginPath();
+    fireworksCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    fireworksCtx.fill();
+    if (p.life <= 0) fireworksItems.splice(i, 1);
+  }
+  fireworksCtx.globalAlpha = 1;
+  /* 没有粒子了就停掉动画帧，别一直空转拖慢页面 */
+  fireworksRaf = fireworksItems.length ? requestAnimationFrame(fireworksTick) : null;
+  if (!fireworksRaf) fireworksCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 }
 function startFireworks(){
   if (fireworksStarted) return;
   fireworksStarted = true;
   resizeFireworksCanvas();
   window.addEventListener('resize', resizeFireworksCanvas);
-  function animate(){
-    requestAnimationFrame(animate);
-    if (!fireworksCtx) return;
-    fireworksCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    for (let i = fireworksItems.length - 1; i >= 0; i--) {
-      const p = fireworksItems[i];
-      p.x += p.vx; p.y += p.vy; p.vy += .045; p.vx *= .992; p.vy *= .992; p.life--;
-      fireworksCtx.globalAlpha = Math.max(0, p.life / p.max);
-      fireworksCtx.fillStyle = p.color;
-      fireworksCtx.beginPath();
-      fireworksCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      fireworksCtx.fill();
-      if (p.life <= 0) fireworksItems.splice(i, 1);
-    }
-    fireworksCtx.globalAlpha = 1;
-  }
-  requestAnimationFrame(animate);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && fireworksItems.length && !fireworksRaf) fireworksRaf = requestAnimationFrame(fireworksTick);
+  });
   setInterval(() => {
-    if (!$('site').classList.contains('hidden') && Math.random() < .8) {
+    if (!$('site').classList.contains('hidden') && !document.hidden && Math.random() < .7) {
       fireworkBurst(window.innerWidth * (.12 + Math.random() * .76), window.innerHeight * (.12 + Math.random() * .42));
     }
-  }, 1800);
+  }, 3200);
   document.addEventListener('click', e => {
     if (!$('site').classList.contains('hidden') && !e.target.closest('button,a,label,input,textarea')) {
       fireworkBurst(e.clientX, e.clientY);
@@ -1336,11 +1396,11 @@ async function refreshFromCloud(){
     renderAllLists();
   } catch (error) {}
 }
-if (PANTRY_ID || CLOUD_URL || supaOn()) setInterval(refreshFromCloud, 20000);
+if (PANTRY_ID || CLOUD_URL || supaOn()) setInterval(refreshFromCloud, 35000);
 
 initStorage().then(() => {
   renderAllLists();
-  renderPhotos();
+  deferPhotos();
   if (!$('site').classList.contains('hidden')) renderClock();
 });
 setInterval(() => {
