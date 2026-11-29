@@ -1218,6 +1218,7 @@ $('enterButton').onclick = enter;
 /* ───────── 共享模式轮询 ───────── */
 async function refreshFromCloud(){
   if (!cloudMode) return;
+  if (document.hidden) return;
   if (!$('login').classList.contains('hidden')) return;
   const active = document.activeElement;
   if (active && active.closest && active.closest('#site') && /INPUT|TEXTAREA|SELECT/.test(active.tagName)) return;
