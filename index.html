@@ -220,7 +220,7 @@ body{overflow-x:clip}
   </div>
 </div>
 <div id="site" class="hidden">
-<div class="site-header"><header><div class="brand">♡ LIN · ZHUO</div><nav class="nav" aria-label="页面导航"><a href="#days">恋爱计时</a><a href="#anniversaries">纪念日</a><a href="#moments">回忆</a><a href="#wishes">心愿</a><a href="#questions">问答</a><a href="#mailbox">信箱</a><a href="#letter">情书</a><a href="#music">音乐</a></nav></header></div>
+<div class="site-header"><header><div class="brand">♡ LIN · ZHUO</div><nav class="nav" aria-label="页面导航"><a href="#days">恋爱计时</a><a href="#anniversaries">纪念日</a><a href="#moments">回忆</a><a href="#wishes">心愿</a><a href="#mailbox">信箱</a><a href="#letter">情书</a><a href="#music">音乐</a></nav></header></div>
 <main>
 <section class="hero"><div class="hero-content"><div class="eyebrow">A LOVE STORY WRITTEN BY TWO</div><h1>林 · 卓</h1><div class="sub">从 2026.02.12 开始，故事一直继续</div><div class="since">♡ 一眼心动 · 一生浪漫 ♡</div></div></section>
 <div class="section-title" id="days"><h2>Every Day With You</h2><p>把每一个相伴的瞬间，都变成温柔的回忆</p></div>
@@ -265,14 +265,6 @@ body{overflow-x:clip}
     <button class="primary" type="submit">添加心愿</button>
   </form>
   <ul class="record-list" id="wishList" aria-label="心愿清单"></ul>
-</section>
-<div class="section-title" id="questions"><h2>想更了解你</h2><p>一起回答问题，了解彼此</p></div>
-<section class="panel">
-  <form id="questionForm" class="record-form">
-    <label>想问对方的问题<input class="field" name="title" required maxlength="200" placeholder="例如哪一刻让你觉得最幸福？"></label>
-    <button class="primary" type="submit">提出问题</button>
-  </form>
-  <ul class="record-list" id="questionList"></ul>
 </section>
 <div class="section-title" id="mailbox"><h2>私密信箱</h2><p>写一封留给未来的信</p></div>
 <section class="panel">
@@ -429,16 +421,6 @@ async function addRecord(group, item, okMsg){
     return false;
   }
 }
-async function addAnswer(questionId, answer){
-  try {
-    const latest = await readRecords();
-    const questions = (latest.questions || []).map(question =>
-      question.id === questionId ? {...question, answers: [...(question.answers || []), answer]} : question);
-    await commit({...latest, questions}, '回答已保存 ♡');
-  } catch (error) {
-    toast('保存失败了，等一会儿再试一次');
-  }
-}
 
 /* ───────── 时间计算 ───────── */
 function diffParts(from, to){
@@ -521,42 +503,6 @@ function renderWishes(){
   fillList('wishList', records.wishes.map(item => recordRow(item)), '还没有心愿，写下第一个想一起完成的事吧。');
 }
 
-function renderQuestions(){
-  fillList('questionList', records.questions.map(item => {
-    const row = recordRow(item);
-    for (const answer of (item.answers || [])) {
-      const paragraph = element('p', '', 'record-body');
-      paragraph.append(element('strong', (answer.author || '匿名') + '：'), answer.body || '');
-      row.append(paragraph);
-    }
-    const form = element('form', '', 'record-form');
-    const who = element('label', '谁来回答');
-    const select = element('select', '', 'field');
-    select.name = 'author';
-    for (const name of ['林', '卓']) select.append(new Option(name, name));
-    who.append(select);
-    const label = element('label', '写下你的答案');
-    const body = element('textarea', '', 'field');
-    body.name = 'body';
-    body.rows = 2;
-    body.required = true;
-    body.maxLength = 3000;
-    label.append(body);
-    const submit = element('button', '保存回答', 'soft-btn');
-    submit.type = 'submit';
-    form.append(who, label, submit);
-    form.onsubmit = event => {
-      event.preventDefault();
-      if (!body.value.trim()) { toast('请先写下你的答案'); return; }
-      const text = body.value.trim();
-      body.value = '';
-      addAnswer(item.id, {author: select.value, body: text, at: new Date().toISOString()});
-    };
-    row.append(form);
-    return row;
-  }), '从一个想问对方的问题开始。');
-}
-
 function mailOpenDate(day, time = '00:00'){
   const date = recordDate(day);
   const [hours, minutes] = String(time || '00:00').split(':').map(Number);
@@ -588,7 +534,6 @@ function renderMail(){
 function renderAllLists(){
   renderAnniversaries();
   renderWishes();
-  renderQuestions();
   renderMail();
 }
 
@@ -697,8 +642,6 @@ bindRecordForm('anniversaryForm', 'anniversaries', fields => ({
 }), '纪念日已添加 ♡');
 
 bindRecordForm('wishForm', 'wishes', () => ({}), '心愿已添加 ♡');
-
-bindRecordForm('questionForm', 'questions', () => ({answers: []}), '问题已提出 ♡');
 
 bindRecordForm('mailForm', 'mail', fields => {
   const body = String(fields.get('body') || '').trim();
