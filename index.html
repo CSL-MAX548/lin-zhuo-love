@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff0f6">
+<title>林 · 卓 | Our Love Story</title>
+<style>
+:root{--pink:#f28eb5;--deep:#b85d85;--ink:#65475a;--muted:#a9899a;--glass:rgba(255,255,255,.72);--line:rgba(226,155,187,.28)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(135deg,#fff5f8,#fce8f1 48%,#f6eaff);min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.34;background-image:radial-gradient(#fff 1.2px,transparent 1.2px);background-size:26px 26px;z-index:-1}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+#login{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,rgba(255,239,246,.97),rgba(246,232,255,.97))}
+.login-card,.panel,.hero-card{background:var(--glass);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 55px rgba(190,112,151,.13);border-radius:28px}
+.login-card{width:min(420px,100%);padding:38px 30px;text-align:center}.logo-heart{font-size:42px;animation:pulse 1.8s infinite}.login-card h1{font-family:Georgia,serif;font-weight:500;letter-spacing:3px;margin:10px 0 4px;color:#b75f87}.login-card p{color:var(--muted);font-size:14px}.field{width:100%;padding:14px 16px;border:1px solid #f1c9d9;border-radius:14px;background:#fff9fc;outline:none;color:var(--ink);margin:12px 0}.field:focus{border-color:var(--pink);box-shadow:0 0 0 3px #f8dce8}.primary{background:linear-gradient(110deg,#f3a0bf,#d88cbd);color:white;border-radius:999px;padding:13px 24px;box-shadow:0 8px 20px #e6a6c355}.primary:hover{filter:brightness(1.04);transform:translateY(-1px)}.small-note{font-size:12px;color:#b79aaa;line-height:1.7}
+header{max-width:1120px;margin:auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-family:Georgia,serif;font-size:21px;letter-spacing:2px;color:#b65f87}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{color:#9a7187;text-decoration:none;font-size:13px;padding:8px 12px;border-radius:30px}.nav a:hover{background:#fff8fb}
+main{max-width:1120px;margin:auto;padding:8px 24px 70px}.hero{min-height:430px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;border-radius:34px;background:linear-gradient(125deg,rgba(249,190,211,.82),rgba(222,193,238,.78)),radial-gradient(circle at 50% 30%,#fff,transparent 60%);box-shadow:0 20px 55px #c989ad33}
+.hero:before,.hero:after{content:"✦";position:absolute;color:#fff9;font-size:90px}.hero:before{left:9%;top:13%}.hero:after{right:11%;bottom:12%;font-size:65px}.hero-content{position:relative;z-index:1;padding:30px}.eyebrow{letter-spacing:5px;text-transform:uppercase;font:12px Georgia,serif;color:#fff}.hero h1{font-family:Georgia,"Songti SC",serif;font-weight:400;color:white;font-size:clamp(42px,8vw,76px);margin:14px 0;text-shadow:0 3px 18px #a95d8666}.hero .sub{color:#fff;font-size:15px;letter-spacing:3px}.since{margin:26px auto 0;padding:12px 22px;border:1px solid #ffffff9c;border-radius:30px;color:white;display:inline-block;background:#ffffff24;backdrop-filter:blur(8px)}
+.section-title{text-align:center;margin:55px 0 24px}.section-title h2{font:400 30px Georgia,"Songti SC",serif;color:#b9678e;margin:0 0 8px}.section-title p{color:var(--muted);font-size:13px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}.stat{padding:22px 12px;text-align:center}.stat .num{font:36px Georgia,serif;color:#cf7fa2}.stat .label{font-size:12px;color:#a9899a;margin-top:7px}
+.panel{padding:24px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel h3{font:400 22px Georgia,"Songti SC",serif;color:#bd6c91;margin:0 0 15px}.panel p{line-height:1.8}
+.letter{background:linear-gradient(145deg,#fff8fb,#fff);border:1px solid #f5dce7;border-radius:20px;padding:25px;line-height:2;white-space:pre-wrap;min-height:180px;color:#866176}
+.photo-tools{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}.upload-label,.soft-btn{padding:10px 17px;border-radius:30px;background:#fff2f7;color:#b9698e;border:1px solid #f2d2df;font-size:13px}.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.photo{aspect-ratio:1/1;border-radius:17px;overflow:hidden;background:#fff1f6;position:relative}.photo img{width:100%;height:100%;object-fit:cover}.photo button{position:absolute;top:8px;right:8px;border-radius:50%;width:28px;height:28px;background:#ffffffd9;color:#a94f79}.empty{grid-column:1/-1;text-align:center;padding:40px 12px;color:#b99cac;font-size:13px}
+.music-row{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.disc{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff 0 8%,#e7a4c0 9% 17%,#8e678e 18% 20%,#e9b3ca 21% 100%);box-shadow:0 5px 15px #c78ba744;animation:spin 7s linear infinite;animation-play-state:paused}.disc.playing{animation-play-state:running}.music-meta{flex:1;min-width:130px}.music-meta b{display:block;color:#98657f}.music-meta span{font-size:12px;color:#b99aaa}.footer{text-align:center;color:#b795a7;font:13px Georgia,serif;padding:38px 10px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#865d78;color:white;padding:10px 18px;border-radius:30px;box-shadow:0 8px 25px #6d3d5a33;z-index:40;font-size:13px}
+.heart{position:fixed;bottom:-30px;z-index:0;pointer-events:none;color:#e99ab9;animation:floatUp 7s linear forwards;opacity:.55}
+#fireworksCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+.music-dock{position:fixed;right:18px;bottom:18px;z-index:36;display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid #f1ccdc;box-shadow:0 8px 25px #b96e9330;color:#a95f82;font-size:12px;backdrop-filter:blur(12px)}
+.music-dock button{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f3a0bf,#d88cbd);color:#fff;font-size:21px;box-shadow:0 4px 12px #d88cbd55}
+.music-dock button.playing{animation:spin 5s linear infinite}
+@media(max-width:700px){.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:17px 5px}.stat .num{font-size:29px}.music-dock{right:12px;bottom:12px}}
+@keyframes pulse{50%{transform:scale(1.14)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes floatUp{to{transform:translateY(-110vh) rotate(35deg);opacity:0}}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}.nav{gap:2px}.nav a{padding:7px 9px}main{padding:4px 14px 45px}.hero{min-height:360px;border-radius:25px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.photo-grid{grid-template-columns:repeat(2,1fr)}.section-title{margin-top:42px}.panel{padding:19px}}
+.upload-label{position:relative;cursor:pointer}
+.upload-label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.upload-label:focus-within,.photo button:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
+.upload-label:has(input:disabled),button:disabled{opacity:.55;cursor:wait}
+.photo .photo-preview-button{position:static;display:block;width:100%;height:100%;padding:0;border-radius:0;background:none}
+.photo .photo-preview-button:focus-visible{outline-offset:-4px}
+.photo img{display:block}
+#photoPreview{width:min(94vw,var(--preview-wall-width,920px));height:min(90vh,var(--preview-wall-height,90vh));max-width:none;max-height:none;padding:12px 10px;border:1px solid #ffe4f6;border-radius:22px;overflow:hidden;color:#794368;background:radial-gradient(ellipse at 14% 16%,#fff1f9,transparent 51%),radial-gradient(ellipse at 87% 86%,#f8d7ee,transparent 54%),linear-gradient(135deg,#f5cfe6,#dfcbf5);box-shadow:0 18px 70px #34112c55,inset 0 0 32px #fff7}
+#photoPreview[open]{display:grid;place-items:center}
+#photoPreview::backdrop{background:radial-gradient(ellipse at 46% 26%,#592e59ca,#28182be8);backdrop-filter:blur(5px)}
+#photoPreview .preview-decor{position:absolute;inset:0;pointer-events:none;overflow:hidden;color:#fff;font-size:clamp(18px,5vw,50px);text-shadow:0 0 10px #fff9}
+.preview-decor span{position:absolute;opacity:.7}
+.preview-decor span:nth-child(1){left:8%;top:10%;transform:rotate(-16deg)}
+.preview-decor span:nth-child(2){right:12%;bottom:9%;transform:rotate(14deg)}
+.preview-decor span:nth-child(3){left:19%;bottom:10%;font-size:.62em}
+.preview-decor span:nth-child(4){right:25%;top:11%;font-size:.49em}
+#photoPreview img{position:relative;display:block;width:auto;height:auto;max-width:min(calc(94vw - 22px),calc(var(--preview-wall-width,920px) - 22px));max-height:min(calc(90vh - 26px),calc(var(--preview-wall-height,90vh) - 26px));margin:auto;object-fit:contain;border-radius:7px;box-shadow:0 9px 25px #7641623b}
+#photoPreview form{position:absolute;top:7px;right:11px;margin:0;z-index:2}
+#photoPreview form button{padding:5px 12px;background:#fff8fc}
+.preview-arrow{position:absolute;top:50%;z-index:2;transform:translateY(-50%);width:33px;height:38px;border:1px solid #fff;background:#fff9fce8;color:#92567d;border-radius:50%;font-size:24px;line-height:1;box-shadow:0 3px 14px #8b517f28}
+#previewPrevious{left:6px}
+#previewNext{right:6px}
+#previewCounter{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:12px;background:#fff9fce8;padding:3px 11px;border-radius:999px;white-space:nowrap}
+#photoStatus:empty{display:none}
+@media(prefers-reduced-motion:reduce){.photo{animation:none}}
+
+.record-form{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:0}
+.record-form label{display:flex;min-width:min(180px,100%);flex:1;flex-direction:column;font-size:13px;color:#865c73}
+.record-form .field{margin:5px 0 0;font-size:16px}
+.record-form .check-field{flex:0 0 auto;min-width:auto;flex-direction:row;align-items:center;gap:6px;min-height:45px}
+.record-form .full-field{flex-basis:100%}
+.record-form textarea{resize:vertical}
+.record-list{padding:0;margin:16px 0 0;list-style:none;display:grid;gap:10px}
+.record-list>li{padding:13px 16px;border:1px solid #f5dce7;background:#fff8fc;border-radius:16px;overflow-wrap:anywhere}
+.record-list .empty{padding:14px}
+.record-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.record-meta{font-size:13px;color:#865c73}
+.record-body{white-space:pre-wrap;margin:8px 0}
+.record-list .record-form{margin-top:12px}
+.record-list .wished-done{text-decoration:line-through;color:#947e89}
+.memory-sky{position:relative;isolation:isolate;min-height:clamp(250px,42vw,450px);overflow:hidden;display:grid;align-items:center;border-radius:23px;background:#f4ebed;padding:24px}
+.memory-snow{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.memory-snow span{position:absolute;top:-24px;color:#fff;animation:snow-fall var(--duration) linear infinite;animation-delay:var(--delay);text-shadow:0 0 5px #fff9}
+@keyframes snow-fall{to{transform:translate3d(24px,var(--snow-height,620px),0) rotate(140deg)}}
+.memory-sky .empty{justify-self:center;border-radius:18px;background:#fffdfaeb;padding:12px 18px;color:#735568}
+@media(max-width:580px){.memory-sky{padding:16px}.nav a{padding:6px 8px}}
+@media(prefers-reduced-motion:reduce){.memory-sky .photo,.memory-snow span{animation:none}.memory-snow{display:none}}
+
+
+header{padding-right:160px}
+#horoscope{position:fixed;z-index:38;right:18px;top:14px}
+#horoscopeToggle{box-shadow:0 5px 20px #b96e9333;background:#fff8fc}
+#horoscopePanel{position:absolute;right:0;top:100%;width:min(330px,calc(100vw - 36px));padding:14px 16px;background:#fff9fd;border:1px solid #eecddd;border-radius:18px;box-shadow:0 14px 35px #8a537447}
+#horoscopePanel h2{font-size:17px;margin:0;color:#94516f}
+#horoscopePanel .small-note{margin:4px 0;color:#805a71}
+#horoscopeCards{display:grid;gap:8px;margin-top:9px}
+.horoscope-card{padding:9px 12px;border-radius:12px;background:#f9edf7}
+.horoscope-card h3,.horoscope-card p{margin:1px 0 4px;font-size:13px;line-height:1.55}
+#horoscopePanel .lucky-color{display:inline-block;width:11px;height:11px;border:1px solid #86677a;border-radius:50%;vertical-align:middle;margin:0 4px}
+
+:is(#wishList,#completedWishList,#anniversaryList){grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:19px;padding:19px;border-radius:16px;background:repeating-linear-gradient(0deg,#f5e0e9 0 26px,#f3dce6 26px 27px)}
+:is(#wishList,#completedWishList,#anniversaryList) li:not(.empty){position:relative;min-height:118px;padding:21px 14px 13px;background:#fff2be;border:0;border-radius:2px;box-shadow:2px 5px 9px #88636e32;transform:rotate(-1.3deg)}
+:is(#wishList,#completedWishList,#anniversaryList) li:not(.empty)::before{content:"";position:absolute;top:-7px;left:50%;width:58px;height:16px;background:#fff9e5ad;transform:translateX(-50%) rotate(-4deg);pointer-events:none}
+:is(#wishList,#completedWishList,#anniversaryList) li:nth-child(3n+2):not(.empty){background:#ffdae7;transform:rotate(1.5deg)}
+:is(#wishList,#completedWishList,#anniversaryList) li:nth-child(3n+3):not(.empty){background:#ede0ff;transform:rotate(-.6deg)}
+:is(#wishList,#completedWishList,#anniversaryList) .record-row{height:100%;align-content:space-between}
+:is(#wishList,#completedWishList,#anniversaryList) .record-row label{flex-basis:100%;white-space:pre-wrap}
+:is(#wishList,#completedWishList,#anniversaryList) .record-row button{margin-left:auto;padding:5px 12px}
+:is(#wishList,#completedWishList,#anniversaryList) .empty{background:none;border:0}
+
+.memory-sky{width:100%;height:auto;aspect-ratio:1 / 1;min-height:0;padding:0;display:block}
+.memory-sky .photo .photo-preview-button{min-height:0;overflow:hidden;background:#f8e9f0;cursor:zoom-in}
+.memory-sky .photo img{object-fit:contain}
+.memory-sky .photo .photo-remove{z-index:1;top:auto;bottom:3px;right:7px}
+.carousel-arrow{position:absolute;top:50%;z-index:2;transform:translateY(-50%);border:1px solid #f6cee0;background:#fffbfef0;color:#9b4f79;border-radius:50%;width:40px;height:40px;font-size:23px;line-height:1}
+#photoPrevious{left:10px}
+#photoNext{right:10px}
+@media(max-width:740px){header{padding-right:148px}.nav{column-gap:0}}
+@media(max-width:440px){header{padding-right:16px;padding-top:56px}#horoscope{right:12px;top:10px}:is(#wishList,#completedWishList,#anniversaryList){padding:15px}}
+@media(prefers-reduced-motion:reduce){.memory-sky .photo,.memory-sky .photo.from-right{animation:none}}
+
+#anniversaryList li:not(.empty){display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+#anniversaryList .record-row{height:auto}
+#anniversaryList .record-row strong{flex:1}
+
+.memory-sky .photo-grid{position:absolute;inset:0 48px;display:block;overflow:clip;--photo-column:clamp(110px,18vw,185px);--photo-gap:18px}
+.memory-sky .photo-grid:has(>.empty){display:grid;place-items:center}
+.photo-track{display:flex;width:max-content;height:100%;will-change:transform}
+.photo-group{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-columns:var(--photo-column);gap:12px var(--photo-gap);flex:none;padding:17px var(--photo-gap) 17px 0}
+.memory-sky .photo{height:100%;min-height:0;aspect-ratio:auto;display:grid;grid-template-rows:minmax(0,1fr);padding:7px 7px 25px;overflow:hidden;background:#fffdf9;border:1px solid #fff7f8;border-radius:3px;box-shadow:3px 7px 13px #42316a66;transform:translate(var(--offset-x,-4px),var(--offset-y,-3px)) rotate(var(--tilt,-7deg))}
+.memory-sky .photo:nth-child(4n+2){--offset-x:14px;--offset-y:4px;--tilt:6deg}
+.memory-sky .photo:nth-child(4n+3){--offset-x:3px;--offset-y:3px;--tilt:3deg}
+.memory-sky .photo:nth-child(4n+4){--offset-x:12px;--offset-y:-3px;--tilt:-5deg}
+.memory-sky .empty{margin:auto;text-align:center}
+@media(max-width:480px){.memory-sky .photo-grid{inset-inline:35px;--photo-column:clamp(88px,28vw,128px);--photo-gap:14px}.carousel-arrow{width:32px;height:32px}#photoPrevious{left:4px}#photoNext{right:4px}}
+/* Keep all eight links visible while the page scrolls. */
+html{scroll-padding-top:calc(var(--site-header-height,120px) + 12px)}
+body{overflow-x:clip}
+.site-header{position:sticky;top:0;z-index:15;background:#fff4fa;border-bottom:1px solid var(--line)}
+.site-header header{padding:10px 164px 10px 24px;min-height:64px}
+.site-header .brand,.site-header a{white-space:nowrap}
+.site-header .nav{flex-wrap:nowrap}
+.site-header .nav a{display:grid;place-items:center;min-height:44px;padding:5px 9px}
+.site-header .nav a:focus-visible{outline:2px solid var(--deep);outline-offset:-2px}
+@media(max-width:900px){
+  .site-header header{display:block;padding:0 14px 6px}
+  .site-header .brand{display:flex;align-items:center;min-height:54px;padding-right:145px}
+  .site-header .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;text-align:center}
+  .site-header .nav a{padding-inline:2px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.memory-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: url("bear-collage.jpg") center / contain no-repeat;
+  filter: blur(clamp(1px, .25vw, 2.5px));
+}
+.memory-sky .photo-grid {
+  height: min(100%, clamp(439px, calc(72vw - 11px), 694px));
+  margin-block: auto;
+}
+.memory-sky .photo {
+  overflow: visible;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.memory-sky .photo .photo-preview-button {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  background: transparent;
+}
+.memory-sky .photo img {
+  box-sizing: content-box;
+  width: auto;
+  height: auto;
+  max-width: calc(100% - 12px);
+  max-height: calc(100% - 12px);
+  padding: 4px;
+  border: 2px solid var(--frame-edge);
+  border-radius: var(--frame-radius, 3px);
+  background: var(--frame-paper);
+  box-shadow: 2px 4px 8px #42316a4d;
+}
+.memory-sky .photo[data-frame="0"] {--frame-paper:#fffdf9;--frame-edge:#e5cdaa}
+.memory-sky .photo[data-frame="1"] {--frame-paper:#ffe4ef;--frame-edge:#cf91ab;--frame-radius:10px}
+.memory-sky .photo[data-frame="2"] {--frame-paper:#eee6ff;--frame-edge:#a996c7}
+.memory-sky .photo[data-frame="3"] {--frame-paper:#e4f4eb;--frame-edge:#8aaf9d;--frame-radius:8px}
+.panel .wish-heading{margin:22px 0 8px}
+</style>
+<style id="share-patch">
+.memory-panel .memory-sky{max-width:min(100%,620px);margin:0 auto;aspect-ratio:1/1;border:6px solid #fffdf9;border-radius:18px;box-shadow:0 20px 48px #c989ad33}
+.memory-sky::before{background-size:cover;background-position:center;filter:none}
+</style>
+</head>
+<body>
+<div id="horoscope">
+  <button type="button" id="horoscopeToggle" class="soft-btn" aria-expanded="false" aria-controls="horoscopePanel">每日星座运势</button>
+  <div id="horoscopePanel" hidden>
+    <h2>今日运势</h2>
+    <p class="small-note" id="horoscopeDate"></p>
+    <div id="horoscopeCards"></div>
+  </div>
+</div>
+<canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+<div id="musicDock" class="music-dock hidden">
+  <button id="musicDockButton" type="button" aria-label="播放或暂停背景音乐">♫</button>
+  <span>我们的背景音乐</span>
+</div>
+<div id="login">
+  <div class="login-card">
+    <div class="logo-heart">♡</div>
+    <h1>OUR LITTLE UNIVERSE</h1>
+    <p>林 · 卓 的专属浪漫星球</p>
+    <button class="primary" id="enterButton" type="button" style="width:100%;margin-top:20px">进入我们的世界 ♡</button>
+    <p class="small-note" style="margin-top:16px">这里的故事谁都可以看。<br>你也可以留下纪念日、心愿、私密信件，提出问题或回答一个问题。<br>除此之外的内容不可修改 ♡</p>
+  </div>
+</div>
+<div id="site" class="hidden">
+<div class="site-header"><header><div class="brand">♡ LIN · ZHUO</div><nav class="nav" aria-label="页面导航"><a href="#days">恋爱计时</a><a href="#anniversaries">纪念日</a><a href="#moments">回忆</a><a href="#wishes">心愿</a><a href="#questions">问答</a><a href="#mailbox">信箱</a><a href="#letter">情书</a><a href="#music">音乐</a></nav></header></div>
+<main>
+<section class="hero"><div class="hero-content"><div class="eyebrow">A LOVE STORY WRITTEN BY TWO</div><h1>林 · 卓</h1><div class="sub">从 2026.02.12 开始，故事一直继续</div><div class="since">♡ 一眼心动 · 一生浪漫 ♡</div></div></section>
+<div class="section-title" id="days"><h2>Every Day With You</h2><p>把每一个相伴的瞬间，都变成温柔的回忆</p></div>
+<section class="panel">
+  <div class="stats">
+    <div class="stat"><div class="num" id="years">—</div><div class="label">一起走过的年</div></div>
+    <div class="stat"><div class="num" id="months">—</div><div class="label">一起走过的月</div></div>
+    <div class="stat"><div class="num" id="hours">—</div><div class="label">相伴小时数</div></div>
+  </div>
+</section>
+
+<div class="section-title" id="anniversaries"><h2>纪念日清单</h2><p>给每一个值得庆祝的日子加上倒计时</p></div>
+<section class="panel">
+  <form id="anniversaryForm" class="record-form">
+    <label>纪念日名称<input class="field" name="title" required maxlength="80" placeholder="例如我们的下一次旅行"></label>
+    <label>日期<input class="field" name="date" type="date" required></label>
+    <label class="check-field"><input name="annual" type="checkbox"> 每年重复</label>
+    <button class="primary" type="submit">添加纪念日</button>
+  </form>
+  <ul class="record-list" id="anniversaryList"></ul>
+</section>
+<div class="section-title" id="moments"><h2 id="memoriesTitle">Our Memories</h2><p>九宫格里，最中间的那一格是我们</p></div>
+<section class="panel memory-panel" aria-labelledby="memoriesTitle">
+  <div class="memory-sky" id="photoCarousel" aria-label="我们的九宫格插画">
+    <div class="memory-snow" id="memorySnow" aria-hidden="true"></div>
+  </div>
+</section>
+<div class="section-title" id="wishes"><h2>心愿清单</h2><p>继续创造属于我们的故事</p></div>
+<section class="panel">
+  <form id="wishForm" class="record-form">
+    <label>一起想完成的事<input class="field" name="title" required maxlength="160" placeholder="例如一起去看海"></label>
+    <button class="primary" type="submit">添加心愿</button>
+  </form>
+  <ul class="record-list" id="wishList" aria-label="心愿清单"></ul>
+</section>
+<div class="section-title" id="questions"><h2>想更了解你</h2><p>一起回答问题，了解彼此</p></div>
+<section class="panel">
+  <form id="questionForm" class="record-form">
+    <label>想问对方的问题<input class="field" name="title" required maxlength="200" placeholder="例如哪一刻让你觉得最幸福？"></label>
+    <button class="primary" type="submit">提出问题</button>
+  </form>
+  <ul class="record-list" id="questionList"></ul>
+</section>
+<div class="section-title" id="mailbox"><h2>私密信箱</h2><p>写一封留给未来的信</p></div>
+<section class="panel">
+  <form id="mailForm" class="record-form">
+    <label>信件标题<input class="field" name="title" required maxlength="100"></label>
+    <label>开信日期<input class="field" name="date" type="date" required></label>
+    <label>开信时间<input class="field" name="time" type="time" value="00:00" required></label>
+    <label class="full-field">信的内容<textarea class="field" name="body" required maxlength="10000" rows="5"></textarea></label>
+    <button class="primary" type="submit">封存信件</button>
+  </form>
+  <ul class="record-list" id="mailList"></ul>
+  <p class="small-note" style="margin-top:12px">信件内容在设定的开信时间之前不会显示在页面上 ♡</p>
+</section>
+<div class="section-title" id="letter"><h2>A Letter For You</h2><p>有些话，想慢慢说给你听</p></div>
+<section class="panel"><div class="letter" id="letterText">亲爱的你：
+
+很开心，在茫茫人海中遇见了你。
+从 2025 年 2 月 12 日开始，我们的故事有了新的章节。
+
+愿以后的每一个清晨和黄昏，
+都有分享不完的小事、说不完的话，
+也有一个坚定选择彼此的我们。
+
+未来很长，慢慢一起走。
+林 · 卓，往后的日子也请多多指教。
+
+永远爱你 ♡</div></section>
+<div class="section-title" id="music"><h2>Our Little Melody</h2><p>让喜欢的旋律，陪伴你们的日常</p></div>
+<section class="panel"><div class="music-row"><div class="disc" id="disc"></div><div class="music-meta"><b id="musicName">陈奕迅 - 陪你度过漫长岁月</b><span id="musicStatus" role="status">点击播放背景音乐</span></div><button class="primary" id="playMusic">播放背景音乐</button></div><audio id="audio" loop></audio></section>
+<div class="footer">Made with ♡ for Lin & Zhuo · FOREVER AND ALWAYS</div>
+</main>
+</div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+const START = new Date(2026, 1, 12);
+const $ = id => document.getElementById(id);
+const KEY = 'lin-zhuo-love-site-v1';
+/* ── 数据存放位置 ──
+   留空：内容只保存在访客自己的浏览器里（各看各的）。
+   填入 Firebase Realtime Database 地址后，自动变成「所有人共享」：谁添加的内容大家都能看到。
+   例：const CLOUD_URL = 'https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app'; */
+const CLOUD_URL = '';
+const DATE_LABEL = new Intl.DateTimeFormat('zh-CN', {year:'numeric', month:'long', day:'numeric'});
+const DEFAULT_RECORDS = {
+  anniversaries: [{id:'first', title:'恋爱 1 周年纪念日', date:'2026-02-12', annual:false}],
+  wishes: [], questions: [], mail: []
+};
+let records = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+let cloudMode = false;
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+function element(tag, text, className){
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function fillList(id, entries, empty){
+  $(id).replaceChildren(...(entries.length ? entries : [element('li', empty, 'empty')]));
+}
+function newId(){ return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8); }
+
+/* ───────── 存储层 ───────── */
+function cloudBase(){ return CLOUD_URL.replace(/\/+$/, ''); }
+function normalizeAnswers(value){
+  if (!value) return [];
+  if (Array.isArray(value)) return value.filter(item => item && typeof item === 'object');
+  return Object.keys(value).map(key => value[key]).filter(item => item && typeof item === 'object');
+}
+function normalize(raw){
+  const out = {anniversaries: [], wishes: [], questions: [], mail: []};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const group of Object.keys(out)) {
+    const value = raw[group];
+    if (!value) continue;
+    if (Array.isArray(value)) {
+      out[group] = value.filter(item => item && typeof item === 'object');
+    } else {
+      out[group] = Object.keys(value).map(key => {
+        const item = value[key];
+        if (!item || typeof item !== 'object') return null;
+        return {...item, id: item.id || key};
+      }).filter(Boolean);
+    }
+  }
+  out.questions = out.questions.map(question => ({...question, answers: normalizeAnswers(question.answers)}));
+  return out;
+}
+
+async function readRecords(){
+  if (cloudMode) {
+    const res = await fetch(cloudBase() + '/records.json?ts=' + Date.now(), {cache: 'no-store'});
+    if (!res.ok) throw new Error('cloud read ' + res.status);
+    return normalize(await res.json());
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY + '-records'));
+    if (saved && typeof saved === 'object') return normalize(saved);
+  } catch (error) {}
+  return JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+}
+
+async function writeRecords(next){
+  if (cloudMode) {
+    const res = await fetch(cloudBase() + '/records.json', {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(next)
+    });
+    if (!res.ok) throw new Error('cloud write ' + res.status);
+    return;
+  }
+  localStorage.setItem(KEY + '-records', JSON.stringify(next));
+}
+
+async function initStorage(){
+  if (!CLOUD_URL) {
+    records = await readRecords();
+    return;
+  }
+  try {
+    const probe = await fetch(cloudBase() + '/records.json', {cache: 'no-store'});
+    if (!probe.ok) throw new Error('probe ' + probe.status);
+    cloudMode = true;
+    records = await readRecords();
+  } catch (error) {
+    cloudMode = false;
+    records = await readRecords();
+    toast('云端暂时连不上，已改用本机存储');
+  }
+}
+
+async function commit(next, okMsg){
+  await writeRecords(next);
+  records = next;
+  renderAllLists();
+  if (okMsg) toast(okMsg);
+}
+async function addRecord(group, item, okMsg){
+  try {
+    const latest = await readRecords();
+    const next = {...latest, [group]: [...(latest[group] || []), item]};
+    await commit(next, okMsg);
+    return true;
+  } catch (error) {
+    toast('保存失败了，等一会儿再试一次');
+    return false;
+  }
+}
+async function addAnswer(questionId, answer){
+  try {
+    const latest = await readRecords();
+    const questions = (latest.questions || []).map(question =>
+      question.id === questionId ? {...question, answers: [...(question.answers || []), answer]} : question);
+    await commit({...latest, questions}, '回答已保存 ♡');
+  } catch (error) {
+    toast('保存失败了，等一会儿再试一次');
+  }
+}
+
+/* ───────── 时间计算 ───────── */
+function diffParts(from, to){
+  let y = to.getFullYear() - from.getFullYear();
+  let m = to.getMonth() - from.getMonth();
+  let d = to.getDate() - from.getDate();
+  if (d < 0) { m--; d += new Date(to.getFullYear(), to.getMonth(), 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  return {y, m};
+}
+function recordDate(value){
+  const [year, month, day] = String(value || '').split('-').map(Number);
+  const date = new Date(0);
+  date.setFullYear(year, (month || 1) - 1, day || 1);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+function dayAfter(date){ return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1); }
+function targetDate(item, now){
+  const original = recordDate(item.date);
+  if (!item.annual || now < dayAfter(original)) return original;
+  const month = original.getMonth();
+  const day = original.getDate();
+  const inYear = year => new Date(year, month, Math.min(day, new Date(year, month + 1, 0).getDate()));
+  const thisYear = inYear(now.getFullYear());
+  return now < dayAfter(thisYear) ? thisYear : inYear(now.getFullYear() + 1);
+}
+function countdownLabel(date, now){
+  if (now >= dayAfter(date)) return '已度过';
+  if (now >= date) return '就是今天 ♡';
+  const seconds = Math.ceil((date - now) / 1000);
+  return Math.floor(seconds / 86400) + ' 天 ' + Math.floor(seconds / 3600) % 24 + ' 小时 ' +
+    Math.floor(seconds / 60) % 60 + ' 分 ' + seconds % 60 + ' 秒';
+}
+
+let anniversaryRows = [];
+function renderClock(){
+  const now = new Date();
+  const parts = diffParts(START, now);
+  $('years').textContent = Math.max(0, parts.y);
+  $('months').textContent = Math.max(0, parts.y * 12 + parts.m);
+  $('hours').textContent = Math.max(0, Math.floor((now - START) / 3600000)).toLocaleString('zh-CN');
+  updateAnniversaryTimers(now);
+  if (!horoscopePanel.hidden) renderHoroscope(now);
+  if (+now >= nextMailUnlock) renderMail();
+}
+
+/* ───────── 各板块渲染（全部只读，无可编辑按钮） ───────── */
+function recordRow(item){
+  const row = element('div', '', 'record-row');
+  row.append(element('strong', item.title));
+  const li = element('li');
+  li.append(row);
+  return li;
+}
+
+function renderAnniversaries(){
+  const now = new Date();
+  const source = records.anniversaries.length ? records.anniversaries : DEFAULT_RECORDS.anniversaries;
+  const entries = source.map(item => ({item, date: targetDate(item, now)}));
+  entries.sort((a, b) => Number(now >= dayAfter(a.date)) - Number(now >= dayAfter(b.date)) || a.date - b.date);
+  anniversaryRows = entries.map(({item, date}) => {
+    const row = recordRow(item);
+    const timer = element('div', '', 'record-meta');
+    row.append(timer);
+    return {item, date, row, timer};
+  });
+  fillList('anniversaryList', anniversaryRows.map(entry => entry.row), '还没有纪念日，添加一个属于你们的日子吧。');
+  updateAnniversaryTimers(now);
+}
+function updateAnniversaryTimers(now){
+  for (const entry of anniversaryRows) {
+    entry.date = targetDate(entry.item, now);
+    entry.timer.textContent = DATE_LABEL.format(entry.date) + (entry.item.annual ? ' · 每年重复' : '') +
+      ' · ' + countdownLabel(entry.date, now);
+  }
+}
+
+function renderWishes(){
+  fillList('wishList', records.wishes.map(item => recordRow(item)), '还没有心愿，写下第一个想一起完成的事吧。');
+}
+
+function renderQuestions(){
+  fillList('questionList', records.questions.map(item => {
+    const row = recordRow(item);
+    for (const answer of (item.answers || [])) {
+      const paragraph = element('p', '', 'record-body');
+      paragraph.append(element('strong', (answer.author || '匿名') + '：'), answer.body || '');
+      row.append(paragraph);
+    }
+    const form = element('form', '', 'record-form');
+    const who = element('label', '谁来回答');
+    const select = element('select', '', 'field');
+    select.name = 'author';
+    for (const name of ['林', '卓']) select.append(new Option(name, name));
+    who.append(select);
+    const label = element('label', '写下你的答案');
+    const body = element('textarea', '', 'field');
+    body.name = 'body';
+    body.rows = 2;
+    body.required = true;
+    body.maxLength = 3000;
+    label.append(body);
+    const submit = element('button', '保存回答', 'soft-btn');
+    submit.type = 'submit';
+    form.append(who, label, submit);
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (!body.value.trim()) { toast('请先写下你的答案'); return; }
+      const text = body.value.trim();
+      body.value = '';
+      addAnswer(item.id, {author: select.value, body: text, at: new Date().toISOString()});
+    };
+    row.append(form);
+    return row;
+  }), '从一个想问对方的问题开始。');
+}
+
+function mailOpenDate(day, time = '00:00'){
+  const date = recordDate(day);
+  const [hours, minutes] = String(time || '00:00').split(':').map(Number);
+  date.setHours(hours || 0, minutes || 0, 0, 0);
+  return date;
+}
+
+let nextMailUnlock = Infinity;
+function renderMail(){
+  nextMailUnlock = Infinity;
+  const now = new Date();
+  fillList('mailList', records.mail.map(item => {
+    const row = recordRow(item);
+    const date = mailOpenDate(item.date, item.time);
+    const label = DATE_LABEL.format(date) + (item.time ? ' ' + item.time : '');
+    if (now >= date) {
+      const details = element('details');
+      details.append(element('summary', '打开信件 · ' + label));
+      details.append(element('p', item.body || '', 'record-body'));
+      row.append(details);
+    } else {
+      nextMailUnlock = Math.min(nextMailUnlock, +date);
+      row.append(element('div', label + ' 可打开', 'record-meta'));
+    }
+    return row;
+  }), '这里还没有留给未来的信。');
+}
+
+function renderAllLists(){
+  renderAnniversaries();
+  renderWishes();
+  renderQuestions();
+  renderMail();
+}
+
+/* ───────── 表单 ───────── */
+function bindRecordForm(id, group, build, successMsg){
+  $(id).onsubmit = async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const title = String(fields.get('title') || '').trim();
+    if (!title) { toast('请先填写内容'); return; }
+    const extra = build(fields);
+    if (!extra) return;
+    const item = {id: newId(), title, at: new Date().toISOString(), ...extra};
+    if (await addRecord(group, item, successMsg)) form.reset();
+  };
+}
+
+bindRecordForm('anniversaryForm', 'anniversaries', fields => ({
+  date: fields.get('date'),
+  annual: fields.has('annual')
+}), '纪念日已添加 ♡');
+
+bindRecordForm('wishForm', 'wishes', () => ({}), '心愿已添加 ♡');
+
+bindRecordForm('questionForm', 'questions', () => ({answers: []}), '问题已提出 ♡');
+
+bindRecordForm('mailForm', 'mail', fields => {
+  const body = String(fields.get('body') || '').trim();
+  const date = fields.get('date');
+  const time = fields.get('time') || '00:00';
+  if (!body || !date || !(mailOpenDate(date, time) > new Date())) {
+    toast('请写好信件，并选择未来的开信时间');
+    return null;
+  }
+  return {date, time, body};
+}, '信件已封存，等时间到了再打开 ♡');
+
+/* ───────── 雪花装饰 ───────── */
+for (let i = 0; i < 26; i++) {
+  const flake = element('span', i % 4 === 0 ? '❄' : '•');
+  flake.style.left = (i * 37 % 103) + '%';
+  flake.style.fontSize = 9 + i % 15 + 'px';
+  flake.style.setProperty('--duration', 7 + i % 8 + 's');
+  flake.style.setProperty('--delay', -(i * 1.37 % 13) + 's');
+  $('memorySnow').append(flake);
+}
+new ResizeObserver(entries => {
+  $('memorySnow').style.setProperty('--snow-height', entries[0].contentRect.height + 36 + 'px');
+}).observe($('memorySnow'));
+
+/* ───────── 星座运势 ───────── */
+const horoscope = $('horoscope');
+const horoscopeToggle = $('horoscopeToggle');
+const horoscopePanel = $('horoscopePanel');
+const dailyFortunes = [
+  '适合把拖着的小事做完，给喜欢的人留一点时间。',
+  '今天适合主动开口，也适合留心对方的小心思。',
+  '先做最想做的一件事，剩下的按自己的步调来。',
+  '平常的一天也值得纪念，试着留下一张合照。',
+  '换条熟悉路线之外的路，给今天加一点新鲜感。',
+  '有些计划适合慢慢商量，多给彼此一点耐心。',
+  '适合兑现一个小约定，或把开心的事说给对方听。',
+  '好点子容易在闲聊里出现，想到的事可以先记下。'
+];
+const dailyWellness = ['忙完记得休息一下。','有空就起来伸个懒腰。','给自己留一段放松时间。','今天也可以安排一小段轻松散步。','留意节奏，累了就缓一缓。','别把休息排到最后。'];
+const dailyColors = [['樱花粉','#f7a9c0'],['雾紫','#a89ad6'],['奶油黄','#f5d98b'],['薄荷绿','#98d6ba'],['晴空蓝','#8cc7ed'],['莓果红','#c75a7a'],['杏桃橙','#ecac85'],['珍珠白','#fff9e9']];
+let horoscopeDay;
+let horoscopePinned = false;
+
+function renderHoroscope(now = new Date()){
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  if (horoscopeDay === day) return;
+  horoscopeDay = day;
+  $('horoscopeDate').textContent = DATE_LABEL.format(now) + ' · 娱乐参考';
+  const cards = ['白羊座','摩羯座'].map((sign, index) => {
+    const seed = ((day * 2654435761) ^ (index * 1597334677)) >>> 0;
+    const [color, value] = dailyColors[(seed >>> 10) % dailyColors.length];
+    const card = element('section', '', 'horoscope-card');
+    const lucky = element('p', '幸运色');
+    const swatch = element('span', '', 'lucky-color');
+    swatch.style.backgroundColor = value;
+    swatch.setAttribute('aria-hidden', 'true');
+    lucky.append(swatch, color + ' · 幸运数字 ' + (1 + (seed >>> 20) % 9));
+    card.append(
+      element('h3', sign),
+      element('p', '运势 · ' + dailyFortunes[(seed >>> 3) % dailyFortunes.length]),
+      element('p', '健康 · ' + dailyWellness[(seed >>> 8) % dailyWellness.length]),
+      lucky
+    );
+    return card;
+  });
+  $('horoscopeCards').replaceChildren(...cards);
+}
+function showHoroscope(visible){
+  if (visible) renderHoroscope();
+  horoscopePanel.hidden = !visible;
+  horoscopeToggle.setAttribute('aria-expanded', String(visible));
+}
+horoscope.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') showHoroscope(true); });
+horoscope.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse' && !horoscopePinned) showHoroscope(false); });
+horoscopeToggle.onclick = () => { horoscopePinned = !horoscopePinned; showHoroscope(horoscopePinned); };
+document.addEventListener('pointerdown', event => {
+  if (!horoscope.contains(event.target)) { horoscopePinned = false; showHoroscope(false); }
+});
+horoscope.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !horoscopePanel.hidden) { horoscopePinned = false; showHoroscope(false); horoscopeToggle.focus(); }
+});
+
+/* ───────── 音乐 ───────── */
+const audio = $('audio');
+audio.volume = 0.5;
+const builtInMusic = {name: '陈奕迅 - 陪你度过漫长岁月', url: 'our-song.mp3'};
+let musicAttempt = 0;
+let wantsMusic = false;
+function setMusic(track){
+  musicAttempt++;
+  audio.src = track.url;
+  $('musicName').textContent = track.name;
+  showPlayback('点击播放背景音乐');
+}
+function showPlayback(status){
+  const playing = !audio.paused && !audio.error;
+  const label = playing ? '暂停音乐' : '播放背景音乐';
+  $('playMusic').textContent = label;
+  $('musicDockButton').textContent = playing ? 'Ⅱ' : '♫';
+  $('musicDockButton').setAttribute('aria-label', label);
+  $('musicDockButton').classList.toggle('playing', playing);
+  $('disc').classList.toggle('playing', playing);
+  $('musicStatus').textContent = playing ? '背景音乐正在循环播放 ♡' : status;
+}
+async function playBackgroundMusic(){
+  wantsMusic = true;
+  const attempt = ++musicAttempt;
+  try {
+    await audio.play();
+  } catch (error) {
+    if (attempt !== musicAttempt || error.name === 'AbortError') return;
+    if (error.name === 'NotAllowedError') showPlayback('浏览器暂未允许自动播放，请点击播放');
+    else showPlayback('音乐暂时无法播放，请重试');
+  }
+}
+function toggleBackgroundMusic(){
+  if (audio.paused) playBackgroundMusic();
+  else { wantsMusic = false; musicAttempt++; audio.pause(); }
+}
+setMusic(builtInMusic);
+$('playMusic').onclick = toggleBackgroundMusic;
+$('musicDockButton').onclick = toggleBackgroundMusic;
+audio.addEventListener('playing', () => showPlayback(''));
+audio.addEventListener('pause', () => showPlayback('背景音乐已暂停'));
+
+/* ───────── 烟花 & 飘心 ───────── */
+let fireworksStarted = false, fireworksCtx = null, fireworksItems = [];
+function resizeFireworksCanvas(){
+  const canvas = $('fireworksCanvas');
+  if (!canvas) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(window.innerWidth * ratio);
+  canvas.height = Math.floor(window.innerHeight * ratio);
+  fireworksCtx = canvas.getContext('2d');
+  fireworksCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+function fireworkBurst(x, y){
+  if (!$('site') || $('site').classList.contains('hidden')) return;
+  const palette = ['#ff9fc5','#ffd3e4','#fff0a8','#d9b8ff','#ffffff','#f6a6d4','#ffc0a0'];
+  const count = 55 + Math.floor(Math.random() * 30);
+  for (let i = 0; i < count; i++) {
+    const angle = Math.PI * 2 * i / count + (Math.random() - .5) * .12;
+    const speed = 1.2 + Math.random() * 4.4;
+    fireworksItems.push({x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      life: 48 + Math.random() * 35, max: 83, size: 1.2 + Math.random() * 2.2,
+      color: palette[Math.floor(Math.random() * palette.length)]});
+  }
+}
+function startFireworks(){
+  if (fireworksStarted) return;
+  fireworksStarted = true;
+  resizeFireworksCanvas();
+  window.addEventListener('resize', resizeFireworksCanvas);
+  function animate(){
+    requestAnimationFrame(animate);
+    if (!fireworksCtx) return;
+    fireworksCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = fireworksItems.length - 1; i >= 0; i--) {
+      const p = fireworksItems[i];
+      p.x += p.vx; p.y += p.vy; p.vy += .045; p.vx *= .992; p.vy *= .992; p.life--;
+      fireworksCtx.globalAlpha = Math.max(0, p.life / p.max);
+      fireworksCtx.fillStyle = p.color;
+      fireworksCtx.beginPath();
+      fireworksCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fireworksCtx.fill();
+      if (p.life <= 0) fireworksItems.splice(i, 1);
+    }
+    fireworksCtx.globalAlpha = 1;
+  }
+  requestAnimationFrame(animate);
+  setInterval(() => {
+    if (!$('site').classList.contains('hidden') && Math.random() < .8) {
+      fireworkBurst(window.innerWidth * (.12 + Math.random() * .76), window.innerHeight * (.12 + Math.random() * .42));
+    }
+  }, 1800);
+  document.addEventListener('click', e => {
+    if (!$('site').classList.contains('hidden') && !e.target.closest('button,a,label,input,textarea')) {
+      fireworkBurst(e.clientX, e.clientY);
+    }
+  });
+}
+
+/* ───────── 进入 ───────── */
+const siteHeader = document.querySelector('.site-header');
+function updateSiteHeaderHeight(){
+  document.documentElement.style.setProperty('--site-header-height', siteHeader.offsetHeight + 'px');
+}
+new ResizeObserver(updateSiteHeaderHeight).observe(siteHeader);
+
+function enter(){
+  $('login').classList.add('hidden');
+  $('site').classList.remove('hidden');
+  $('musicDock').classList.remove('hidden');
+  renderAllLists();
+  renderClock();
+  updateSiteHeaderHeight();
+  playBackgroundMusic();
+  startFireworks();
+  setTimeout(() => fireworkBurst(innerWidth * .5, innerHeight * .32), 300);
+  const target = document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView({behavior: 'instant'});
+}
+$('enterButton').onclick = enter;
+
+/* ───────── 共享模式轮询 ───────── */
+async function refreshFromCloud(){
+  if (!cloudMode) return;
+  if (!$('login').classList.contains('hidden')) return;
+  const active = document.activeElement;
+  if (active && active.closest && active.closest('#site') && /INPUT|TEXTAREA|SELECT/.test(active.tagName)) return;
+  try {
+    records = await readRecords();
+    renderAllLists();
+  } catch (error) {}
+}
+if (CLOUD_URL) setInterval(refreshFromCloud, 20000);
+
+initStorage().then(() => {
+  renderAllLists();
+  if (!$('site').classList.contains('hidden')) renderClock();
+});
+setInterval(() => {
+  if (!$('site').classList.contains('hidden') && Math.random() < .55) {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = ['♡', '♥', '✧'][Math.floor(Math.random() * 3)];
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.fontSize = (14 + Math.random() * 20) + 'px';
+    heart.style.animationDuration = (5 + Math.random() * 4) + 's';
+    document.body.append(heart);
+    setTimeout(() => heart.remove(), 9500);
+  }
+}, 1200);
+setInterval(renderClock, 1000);
+</script>
+</body>
+</html>
