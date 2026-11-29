@@ -24,6 +24,9 @@ main{max-width:1120px;margin:auto;padding:8px 24px 70px}.hero{min-height:430px;d
 .music-row{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.disc{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff 0 8%,#e7a4c0 9% 17%,#8e678e 18% 20%,#e9b3ca 21% 100%);box-shadow:0 5px 15px #c78ba744;animation:spin 7s linear infinite;animation-play-state:paused}.disc.playing{animation-play-state:running}.music-meta{flex:1;min-width:130px}.music-meta b{display:block;color:#98657f}.music-meta span{font-size:12px;color:#b99aaa}.footer{text-align:center;color:#b795a7;font:13px Georgia,serif;padding:38px 10px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#865d78;color:white;padding:10px 18px;border-radius:30px;box-shadow:0 8px 25px #6d3d5a33;z-index:40;font-size:13px}
 .heart{position:fixed;bottom:-30px;z-index:0;pointer-events:none;color:#e99ab9;animation:floatUp 7s linear forwards;opacity:.55}
 #fireworksCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+#balloonLayer{position:fixed;top:0;bottom:0;left:0;width:clamp(64px,11vw,168px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 84%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 84%,transparent)}
+#balloonLayer .balloon{position:absolute;opacity:0;will-change:transform,opacity}
+#balloonLayer .balloon svg{width:100%;height:100%;display:block}
 .music-dock{position:fixed;right:18px;bottom:18px;z-index:36;display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid #f1ccdc;box-shadow:0 8px 25px #b96e9330;color:#a95f82;font-size:12px;backdrop-filter:blur(12px)}
 .music-dock button{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f3a0bf,#d88cbd);color:#fff;font-size:21px;box-shadow:0 4px 12px #d88cbd55}
 .music-dock button.playing{animation:spin 5s linear infinite}
@@ -249,6 +252,7 @@ body{overflow-x:clip}
   </div>
 </div>
 <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+<div id="balloonLayer" aria-hidden="true"></div>
 <div id="musicDock" class="music-dock hidden">
   <button id="musicDockButton" type="button" aria-label="播放或暂停背景音乐">♫</button>
   <span>我们的背景音乐</span>
@@ -1361,6 +1365,44 @@ function startFireworks(){
   });
 }
 
+/* ───────── 左侧固定气球（不随页面滚动） ───────── */
+const MINI_BALLOON_SVG = '<svg viewBox="0 0 240 380" xmlns="http://www.w3.org/2000/svg">'
+  + '<path d="M120 232 C 132 256, 106 272, 117 296 C 128 318, 108 334, 120 362" stroke="#ffc4d8" stroke-opacity=".6" stroke-width="3" fill="none"/>'
+  + '<ellipse cx="120" cy="128" rx="83" ry="97" fill="#ff6f95" fill-opacity=".82"/>'
+  + '<ellipse cx="82" cy="78" rx="30" ry="42" fill="#fff" fill-opacity=".55" transform="rotate(-28 82 78)"/>'
+  + '<path d="M120 222 L112 236 Q120 241 128 236 Z" fill="#ee5077" fill-opacity=".8"/>'
+  + '</svg>';
+let balloonTimer = null;
+function startLeftBalloons(){
+  const layer = $('balloonLayer');
+  if (!layer || balloonTimer) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const spawn = () => {
+    if (document.hidden) return;
+    if (layer.querySelectorAll('.balloon').length > 6) return;
+    const el = document.createElement('div');
+    el.className = 'balloon';
+    const size = 16 + Math.random() * 20;
+    el.style.width = size + 'px';
+    el.style.height = Math.round(size * 1.55) + 'px';
+    el.style.left = (Math.random() * 78) + '%';
+    el.style.top = '104%';
+    el.innerHTML = MINI_BALLOON_SVG;
+    layer.append(el);
+    const sway = () => (Math.random() - .5) * 26;
+    el.animate([
+      {transform: 'translate(0, 0) rotate(0deg)', opacity: 0},
+      {transform: 'translate(' + sway() + 'px, -30vh) rotate(' + sway() * .7 + 'deg)', opacity: .55, offset: .24},
+      {transform: 'translate(' + sway() + 'px, -64vh) rotate(' + sway() * 1.1 + 'deg)', opacity: .42, offset: .62},
+      {transform: 'translate(' + sway() + 'px, -112vh) rotate(' + sway() * 1.4 + 'deg)', opacity: 0}
+    ], {duration: 12000 + Math.random() * 6000, easing: 'linear', fill: 'forwards'})
+      .onfinish = function () { el.remove(); };
+  };
+  spawn();
+  setTimeout(spawn, 1400);
+  balloonTimer = setInterval(spawn, 2800);
+}
+
 /* ───────── 进入 ───────── */
 const siteHeader = document.querySelector('.site-header');
 function updateSiteHeaderHeight(){
@@ -1377,6 +1419,7 @@ function enter(){
   updateSiteHeaderHeight();
   playBackgroundMusic();
   startFireworks();
+  startLeftBalloons();
   setTimeout(() => fireworkBurst(innerWidth * .5, innerHeight * .32), 300);
   const target = document.getElementById(location.hash.slice(1));
   if (target) target.scrollIntoView({behavior: 'instant'});
