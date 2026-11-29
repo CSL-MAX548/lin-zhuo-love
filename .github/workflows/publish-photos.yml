@@ -1,6 +1,16 @@
 name: publish-photos
+# 你往 photos/ 传图（或在网页上删图）后，它会自动：
+#   1) 把大于 600px 的图缩到 560px（质量 76）  2) 重写 photos/manifest.json
+#   3) 推到 main 和 gh-pages  4) 触发 Pages 重建
+# 也可以在 Actions 页面手动点 Run workflow。
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'photos/**'
+concurrency:
+  group: publish-photos
+  cancel-in-progress: true
 permissions:
   contents: write
   pages: write
@@ -12,31 +22,32 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: install imagemagick
+      - name: ensure imagemagick
         run: |
           if ! command -v convert >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; fi
           convert -version | head -2
 
-      - name: shrink photos over 600px and unify to jpg
+      - name: shrink photos and unify to jpg
         run: |
           cd photos
           shopt -s nullglob
-          for f in *.jpg *.jpeg *.JPG *.JPEG *.png *.PNG *.webp *.WEBP; do
+          for f in *.jpg *.jpeg *.JPG *.JPEG *.png *.PNG *.webp *.WEBP *.heic *.HEIC; do
             [ -f "$f" ] || continue
+            case "$f" in manifest.json) continue;; esac
             w=$(identify -format "%w" "$f" 2>/dev/null || echo 0)
             base="${f%.*}"
             if [ "${w:-0}" -gt 600 ]; then
-              convert "$f" -auto-orient -resize 560x560\> -strip -quality 76 "${base}-opt.jpg"
+              convert "$f" -auto-orient -resize 560x560\> -strip -quality 76 "${base}-opt.jpg" || { echo "skip: $f"; continue; }
             else
-              convert "$f" -auto-orient -strip -quality 80 "${base}-opt.jpg"
+              convert "$f" -auto-orient -strip -quality 80 "${base}-opt.jpg" || { echo "skip: $f"; continue; }
             fi
             rm -f "$f"
             mv "${base}-opt.jpg" "${base}.jpg"
             echo "done: ${base}.jpg $(du -k "${base}.jpg" | cut -f1)KB"
           done
-          ls | wc -l
+          ls -1 | wc -l
 
-      - name: rebuild manifest and total size
+      - name: rebuild manifest
         run: |
           node -e "
             const fs=require('fs');
@@ -51,7 +62,7 @@ jobs:
           git config user.name "photo-bot"
           git config user.email "photo-bot@users.noreply.github.com"
           git add -A photos
-          git diff --cached --quiet || git commit -m "photos: upload + auto resize"
+          git diff --cached --quiet || git commit -m "photos: upload + auto resize + manifest"
           git push origin HEAD:main
           git push -f origin HEAD:gh-pages
 
