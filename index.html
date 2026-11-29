@@ -229,6 +229,26 @@ body{overflow-x:clip}
 .admin-row{display:flex;justify-content:flex-end;margin-top:8px}
 .admin-delete{border:1px solid #e7a2b8;background:#fff;color:#b0476b;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
 .admin-delete:hover{background:#fdeef3}
+
+/* 我们说过的话 + 心情日记 */
+.quote-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:18px}
+.quote-card{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:18px 16px 13px;border-radius:4px;background:#fff8f3;box-shadow:2px 6px 12px #88636e26;rotate:-1deg}
+.quote-card:nth-child(3n+2){background:#fdf1f7;rotate:1.1deg}
+.quote-card:nth-child(3n+3){background:#f4f1fb;rotate:-.5deg}
+.quote-text{margin:0;font-size:14.5px;line-height:1.75;color:#5d4150;white-space:pre-wrap;word-break:break-word}
+.quote-text::before{content:"「";color:#c96b8c}
+.quote-text::after{content:"」";color:#c96b8c}
+.quote-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;color:#96707f;letter-spacing:.03em}
+.quote-meta .admin-row{margin-top:0}
+.diary-list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.diary-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:center;padding:12px 16px;border-radius:14px;background:#fff7fb;border:1px solid #f7e2ea}
+.diary-mood{font-size:21px;line-height:1}
+.diary-main{display:grid;gap:4px}
+.diary-date{font-size:11.5px;color:#96707f;letter-spacing:.05em}
+.diary-text{margin:0;font-size:14.5px;line-height:1.65;color:#5d4150;white-space:pre-wrap;word-break:break-word}
+.diary-list .admin-row{margin-top:2px}
+.empty-note{grid-column:1/-1;margin:0;font-size:13.5px;color:#9a7d8c;text-align:center;padding:14px 0}
+.record-form select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#c98faa 50%),linear-gradient(135deg,#c98faa 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 13px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:38px}
 </style></head>
 <body>
 <div id="horoscope">
@@ -253,7 +273,7 @@ body{overflow-x:clip}
   </div>
 </div>
 <div id="site" class="hidden">
-<div class="site-header"><header><div class="brand">♡ LIN · ZHUO</div><nav class="nav" aria-label="页面导航"><a href="#days">恋爱计时</a><a href="#anniversaries">纪念日</a><a href="#moments">回忆</a><a href="#wishes">心愿</a><a href="#mailbox">信箱</a><a href="#letter">情书</a><a href="#music">音乐</a></nav></header></div>
+<div class="site-header"><header><div class="brand">♡ LIN · ZHUO</div><nav class="nav" aria-label="页面导航"><a href="#days">恋爱计时</a><a href="#anniversaries">纪念日</a><a href="#moments">回忆</a><a href="#wishes">心愿</a><a href="#quotes">对话</a><a href="#diary">日记</a><a href="#mailbox">信箱</a><a href="#letter">情书</a><a href="#music">音乐</a></nav></header></div>
 <main>
 <section class="hero"><div class="hero-content"><div class="eyebrow">A LOVE STORY WRITTEN BY TWO</div><h1>林 · 卓</h1><div class="sub">从 2026.02.12 开始，故事一直继续</div><div class="since">♡ 一眼心动 · 一生浪漫 ♡</div></div></section>
 <div class="section-title" id="days"><h2>Every Day With You</h2><p>把每一个相伴的瞬间，都变成温柔的回忆</p></div>
@@ -300,6 +320,27 @@ body{overflow-x:clip}
   <ul class="record-list" id="wishList" aria-label="心愿清单"></ul>
   <div class="wish-done-title" id="completedWishTitle" hidden>已完成的心愿 ♡</div>
   <ul class="record-list" id="completedWishList" aria-label="已完成的心愿" hidden></ul>
+</section>
+<div class="section-title" id="quotes"><h2>我们说过的话</h2><p>把想留住的对话，一句句贴在这里</p></div>
+<section class="panel">
+  <form id="quoteForm" class="record-form">
+    <label class="full-field">那句话<textarea class="field" name="title" required maxlength="220" rows="2" placeholder="例如：今天的月亮很好看，我在想你有没有抬头看"></textarea></label>
+    <label>谁说的<select class="field" name="who"><option>我们</option><option>我</option><option>TA</option></select></label>
+    <button class="primary" type="submit">贴到墙上</button>
+  </form>
+  <div class="quote-grid" id="quoteList"></div>
+  <p class="small-note" style="margin-top:10px">一句一句攒起来，就是我们自己的对白集 ♡</p>
+</section>
+<div class="section-title" id="diary"><h2>心情日记</h2><p>每天一句，记下今天的心情</p></div>
+<section class="panel">
+  <form id="diaryForm" class="record-form">
+    <label>日期<input class="field" name="date" id="diaryDate" type="date" required></label>
+    <label>今天的心情<select class="field" name="mood"><option value="😊">😊 开心</option><option value="🥰">🥰 甜</option><option value="😐">😐 平常</option><option value="😔">😔 有点低落</option><option value="😤">😤 想吐槽</option><option value="😴">😴 好累</option></select></label>
+    <label class="full-field">今天一句<textarea class="field" name="title" required maxlength="180" rows="2" placeholder="例如：今天忙到很晚，但想到你就觉得值得"></textarea></label>
+    <button class="primary" type="submit">记下今天</button>
+  </form>
+  <ul class="diary-list" id="diaryList"></ul>
+  <p class="small-note" style="margin-top:10px">同一天再记一次，会覆盖当天那句 ♡</p>
 </section>
 <div class="section-title" id="mailbox"><h2>私密信箱</h2><p>写一封留给未来的信</p></div>
 <section class="panel">
@@ -372,7 +413,7 @@ const CLOUD_URL = '';
 const DATE_LABEL = new Intl.DateTimeFormat('zh-CN', {year:'numeric', month:'long', day:'numeric'});
 const DEFAULT_RECORDS = {
   anniversaries: [{id:'first', title:'恋爱 1 周年纪念日', date:'2026-02-12', annual:false}],
-  wishes: [], questions: [], mail: []
+  wishes: [], quotes: [], diary: [], questions: [], mail: []
 };
 let records = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
 let cloudMode = false;
@@ -433,6 +474,8 @@ function plainRecords(next){
   return {
     anniversaries: next.anniversaries || [],
     wishes: next.wishes || [],
+    quotes: next.quotes || [],
+    diary: next.diary || [],
     questions: next.questions || [],
     mail: next.mail || []
   };
@@ -472,7 +515,7 @@ function normalizeAnswers(value){
   return Object.keys(value).map(key => value[key]).filter(item => item && typeof item === 'object');
 }
 function normalize(raw){
-  const out = {anniversaries: [], wishes: [], questions: [], mail: []};
+  const out = {anniversaries: [], wishes: [], quotes: [], diary: [], questions: [], mail: []};
   if (!raw || typeof raw !== 'object') return out;
   for (const group of Object.keys(out)) {
     const value = raw[group];
@@ -759,7 +802,69 @@ function renderMail(){
 function renderAllLists(){
   renderAnniversaries();
   renderWishes();
+  renderQuotes();
+  renderDiary();
   renderMail();
+}
+
+/* ───────── 我们说过的话 ───────── */
+function renderQuotes(){
+  const wall = $('quoteList');
+  const list = (records.quotes || []).slice()
+    .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))
+    .slice(0, 30);
+  wall.replaceChildren();
+  if (!list.length) {
+    wall.append(element('p', '还没有收录对话，把你们最想留住的几句贴上来吧 ♡', 'empty-note'));
+    return;
+  }
+  for (const item of list) {
+    const card = element('div', '', 'quote-card');
+    card.append(element('p', item.title, 'quote-text'));
+    const meta = element('div', '', 'quote-meta');
+    const stamp = item.at ? recordDateLabel(item.at) : '';
+    meta.append(element('span', (item.who || '我们') + (stamp ? ' · ' + stamp : '')));
+    appendAdminDelete(meta, 'quotes', item.id);
+    card.append(meta);
+    wall.append(card);
+  }
+}
+function recordDateLabel(value){
+  const date = new Date(value);
+  if (isNaN(+date)) return '';
+  return DATE_LABEL.format(date);
+}
+
+/* ───────── 心情日记 ───────── */
+function renderDiary(){
+  const list = $('diaryList');
+  const entries = (records.diary || []).slice()
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+    .slice(0, 40);
+  list.replaceChildren();
+  if (!entries.length) {
+    list.append(element('li', '还没有日记，从今天开始记一句吧 ♡', 'empty-note'));
+    return;
+  }
+  for (const entry of entries) {
+    const li = element('li');
+    const mood = element('span', entry.mood || '😊', 'diary-mood');
+    const main = element('div', '', 'diary-main');
+    const day = recordDate(entry.date);
+    main.append(element('div', isNaN(+day) ? String(entry.date || '') : DATE_LABEL.format(day), 'diary-date'));
+    main.append(element('p', entry.title, 'diary-text'));
+    appendAdminDelete(main, 'diary', entry.id);
+    li.append(mood, main);
+    list.append(li);
+  }
+}
+function todayValue(){
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+}
+function setDiaryDate(){
+  const field = $('diaryDate');
+  if (field && !field.value) field.value = todayValue();
 }
 
 /* ───────── 管理入口：密码解锁后可删除记录 ───────── */
@@ -1010,6 +1115,31 @@ bindRecordForm('anniversaryForm', 'anniversaries', fields => ({
 }), '纪念日已添加 ♡');
 
 bindRecordForm('wishForm', 'wishes', () => ({}), '心愿已添加 ♡');
+
+bindRecordForm('quoteForm', 'quotes', fields => ({
+  who: String(fields.get('who') || '我们')
+}), '这句话已经贴到墙上了 ♡');
+
+setDiaryDate();
+$('diaryForm').onsubmit = async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const fields = new FormData(form);
+  const text = String(fields.get('title') || '').trim();
+  const date = String(fields.get('date') || '').trim() || todayValue();
+  const mood = String(fields.get('mood') || '😊');
+  if (!text) { toast('先写下今天的一句吧'); return; }
+  try {
+    const latest = await readRecords();
+    const existing = (latest.diary || []).filter(entry => entry.date !== date);
+    const entry = {id: newId(), date, mood, title: text, at: new Date().toISOString()};
+    await commit(Object.assign({}, latest, {diary: [entry].concat(existing)}, '今天的心情记下了 ♡'));
+    form.reset();
+    setDiaryDate();
+  } catch (error) {
+    toast('保存失败了，等一会儿再试一次');
+  }
+};
 
 bindRecordForm('mailForm', 'mail', fields => {
   const body = String(fields.get('body') || '').trim();
