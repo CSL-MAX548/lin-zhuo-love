@@ -11,8 +11,50 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: push current main to gh-pages
-        run: git push -f origin HEAD:gh-pages
+
+      - name: install imagemagick
+        run: |
+          if ! command -v convert >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick; fi
+          convert -version | head -2
+
+      - name: shrink photos over 600px and unify to jpg
+        run: |
+          cd photos
+          shopt -s nullglob
+          for f in *.jpg *.jpeg *.JPG *.JPEG *.png *.PNG *.webp *.WEBP; do
+            [ -f "$f" ] || continue
+            w=$(identify -format "%w" "$f" 2>/dev/null || echo 0)
+            base="${f%.*}"
+            if [ "${w:-0}" -gt 600 ]; then
+              convert "$f" -auto-orient -resize 560x560\> -strip -quality 76 "${base}-opt.jpg"
+            else
+              convert "$f" -auto-orient -strip -quality 80 "${base}-opt.jpg"
+            fi
+            rm -f "$f"
+            mv "${base}-opt.jpg" "${base}.jpg"
+            echo "done: ${base}.jpg $(du -k "${base}.jpg" | cut -f1)KB"
+          done
+          ls | wc -l
+
+      - name: rebuild manifest and total size
+        run: |
+          node -e "
+            const fs=require('fs');
+            const names=fs.readdirSync('photos').filter(n=>/\.(jpe?g|png|webp)$/i.test(n)).sort((a,b)=>a.localeCompare(b,'zh-CN',{numeric:true}));
+            const total=names.reduce((s,n)=>s+fs.statSync('photos/'+n).size,0);
+            fs.writeFileSync('photos/manifest.json', JSON.stringify({count:names.length,names}, null, 0)+'\n');
+            console.log('photos:', names.length, 'total MB:', (total/1048576).toFixed(2));
+          "
+
+      - name: commit and push
+        run: |
+          git config user.name "photo-bot"
+          git config user.email "photo-bot@users.noreply.github.com"
+          git add -A photos
+          git diff --cached --quiet || git commit -m "photos: upload + auto resize"
+          git push origin HEAD:main
+          git push -f origin HEAD:gh-pages
+
       - name: request pages rebuild
         run: |
           sleep 5
