@@ -1,27 +1,13 @@
 name: sync-files
-
+# 已停用：本次同步已完成，保留空文件占位，避免误触发覆盖线上内容
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/sync-files.yml']
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  sync:
+  noop:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Download updated index.html
-        run: curl -fL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/gbiafTN8Zy" -o index.html
-      - name: Commit and push
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git diff --cached --quiet || git commit -m "移除问答板块"
-          git push origin HEAD:main
+      - run: echo "nothing to do"
