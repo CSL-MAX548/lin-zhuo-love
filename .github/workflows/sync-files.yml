@@ -16,13 +16,13 @@ jobs:
         with:
           fetch-depth: 0
       - name: download index.html
-        run: curl -fL --retry 3 --max-time 180 "https://aka.doubaocdn.com/s/qwShRNtNIF" -o index.html
+        run: curl -fL --retry 3 --max-time 180 "https://aka.doubaocdn.com/s/nmaUf7zAT7" -o index.html
       - name: commit and push
         run: |
           git config user.name "sync-bot"
           git config user.email "sync-bot@users.noreply.github.com"
           git add index.html
-          git diff --cached --quiet || git commit -m "feat: quotes wall and daily mood diary"
+          git diff --cached --quiet || git commit -m "feat: offline-safe write queue"
           git push origin HEAD:main
           git push -f origin HEAD:gh-pages
       - name: trigger pages build
