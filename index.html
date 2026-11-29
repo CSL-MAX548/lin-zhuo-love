@@ -345,6 +345,16 @@ body{overflow-x:clip}
     </div>
   </form>
 </dialog>
+<dialog id="confirmDialog" class="admin-dialog">
+  <form method="dialog">
+    <h3>确认删除</h3>
+    <p class="admin-hint" id="confirmText"></p>
+    <div class="admin-actions">
+      <button value="cancel" class="soft-btn">取消</button>
+      <button value="delete" class="primary">删除</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 const START = new Date(2026, 1, 12);
@@ -770,10 +780,24 @@ function appendAdminDelete(row, group, id){
   bar.append(remove);
   row.append(bar);
 }
+let confirmResolve = null;
+function askConfirm(message){
+  return new Promise(resolve => {
+    confirmResolve = resolve;
+    $('confirmText').textContent = message;
+    $('confirmDialog').showModal();
+  });
+}
+$('confirmDialog').addEventListener('close', () => {
+  const ok = $('confirmDialog').returnValue === 'delete';
+  const resolve = confirmResolve;
+  confirmResolve = null;
+  if (resolve) resolve(ok);
+});
 async function removeRecord(group, id){
   if (!adminMode) return;
   const item = (records[group] || []).find(entry => entry.id === id);
-  if (!confirm('确认删除「' + (item && item.title ? item.title : '这条记录') + '」？')) return;
+  if (!await askConfirm('确认删除「' + (item && item.title ? item.title : '这条记录') + '」？删掉后就找不回来了。')) return;
   try {
     const latest = await readRecords();
     const next = Object.assign({}, latest, {[group]: (latest[group] || []).filter(entry => entry.id !== id)});
