@@ -1,0 +1,54 @@
+name: build-and-deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  sync-files:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download site files
+        run: |
+          curl -fsSL -o index.html "https://aka.doubaocdn.com/s/v1VFzSNO6f"
+          curl -fsSL -o bear-collage.jpg "https://aka.doubaocdn.com/s/W2VVpRxFG9"
+          curl -fsSL -o our-song.mp3 "https://aka.doubaocdn.com/s/4bBjT69FUo"
+          ls -l
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html bear-collage.jpg our-song.mp3
+          git diff --cached --quiet || git commit -m "同步站点文件 [skip ci]"
+          git push
+  deploy:
+    needs: sync-files
+    if: always() && (needs.sync-files.result == 'success' || needs.sync-files.result == 'skipped')
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
