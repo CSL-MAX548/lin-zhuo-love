@@ -323,8 +323,9 @@ const START = new Date(2026, 1, 12);
 const $ = id => document.getElementById(id);
 const KEY = 'lin-zhuo-love-site-v1';
 /* ── 数据存放位置 ──
-   两项都留空：内容只保存在访客自己的浏览器里（各看各的）。
-   填入 Supabase 项目地址与 anon key 后，自动变成「所有人共享」：谁添加的内容大家都能看到，20 秒自动刷新。 */
+   已启用 Pantry 云存储：纪念日 / 心愿 / 信箱 由所有人共享，谁添加的内容大家都看得到，20 秒自动刷新。 */
+const PANTRY_ID = '54cbfe27-7e46-469c-94d7-2c5d820d6f17';
+const PANTRY_BASKET = 'records';
 const SUPA_URL = '';
 const SUPA_KEY = '';
 const SUPA_TABLE = 'records';
@@ -386,6 +387,46 @@ async function supaWrite(next){
   });
   if (!res.ok) throw new Error('supa write ' + res.status);
 }
+/* Pantry 云存储：A 方案，所有人共用同一份数据 */
+function pantryOn(){ return !!PANTRY_ID; }
+function pantryUrl(){ return 'https://getpantry.cloud/apiv1/pantry/' + PANTRY_ID + '/basket/' + PANTRY_BASKET; }
+function wait(ms){ return new Promise(resolve => setTimeout(resolve, ms)); }
+function plainRecords(next){
+  return {
+    anniversaries: next.anniversaries || [],
+    wishes: next.wishes || [],
+    questions: next.questions || [],
+    mail: next.mail || []
+  };
+}
+async function pantryRequest(init){
+  let lastError = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await wait(700 + attempt * 1400);
+    try {
+      const res = await fetch(pantryUrl(), Object.assign({cache: 'no-store'}, init || {}));
+      if (res.status === 429 || res.status >= 500) throw new Error('pantry ' + res.status);
+      return res;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error('pantry failed');
+}
+async function pantryRead(){
+  const res = await pantryRequest();
+  if (res.status === 400) return null;
+  if (!res.ok) throw new Error('pantry read ' + res.status);
+  return normalize(await res.json());
+}
+async function pantryWrite(next){
+  const res = await pantryRequest({
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(plainRecords(next))
+  });
+  if (!res.ok) throw new Error('pantry write ' + res.status);
+}
 function normalizeAnswers(value){
   if (!value) return [];
   if (Array.isArray(value)) return value.filter(item => item && typeof item === 'object');
@@ -412,6 +453,13 @@ function normalize(raw){
 }
 
 async function readRecords(){
+  if (cloudMode && pantryOn()) {
+    try {
+      const cloud = await pantryRead();
+      if (cloud) return cloud;
+    } catch (error) {}
+    return JSON.parse(JSON.stringify(records));
+  }
   if (cloudMode && supaOn()) return supaRead();
   if (cloudMode) {
     const res = await fetch(cloudBase() + '/records.json?ts=' + Date.now(), {cache: 'no-store'});
@@ -426,6 +474,11 @@ async function readRecords(){
 }
 
 async function writeRecords(next){
+  if (cloudMode && pantryOn()) {
+    await pantryWrite(next);
+    localStorage.setItem(KEY + '-records', JSON.stringify(next));
+    return;
+  }
   if (cloudMode && supaOn()) {
     await supaWrite(next);
     return;
@@ -443,6 +496,30 @@ async function writeRecords(next){
 }
 
 async function initStorage(){
+  if (pantryOn()) {
+    cloudMode = true;
+    let local = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY + '-records'));
+      if (saved && typeof saved === 'object') local = normalize(saved);
+    } catch (error) {}
+    try {
+      const cloud = await pantryRead();
+      if (cloud) {
+        records = cloud;
+        localStorage.setItem(KEY + '-records', JSON.stringify(cloud));
+      } else {
+        records = local;
+        await pantryWrite(local);
+      }
+      return;
+    } catch (error) {
+      records = local;
+      toast('云端暂时连不上，先显示本机内容，稍后会自动重试');
+      setTimeout(() => refreshFromCloud(), 8000);
+      return;
+    }
+  }
   if (supaOn()) {
     try {
       cloudMode = true;
@@ -475,7 +552,8 @@ async function commit(next, okMsg){
   await writeRecords(next);
   records = next;
   renderAllLists();
-  if (okMsg) toast(okMsg);
+  localStorage.setItem(KEY + '-records', JSON.stringify(next));
+  if (okMsg) toast(okMsg + (cloudMode && pantryOn() ? ' · 已同步给 TA' : ''));
 }
 async function addRecord(group, item, okMsg){
   try {
@@ -1009,7 +1087,7 @@ async function refreshFromCloud(){
     renderAllLists();
   } catch (error) {}
 }
-if (CLOUD_URL || supaOn()) setInterval(refreshFromCloud, 20000);
+if (PANTRY_ID || CLOUD_URL || supaOn()) setInterval(refreshFromCloud, 20000);
 
 initStorage().then(() => {
   renderAllLists();
