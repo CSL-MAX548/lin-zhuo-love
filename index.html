@@ -625,7 +625,7 @@ function recordRow(item){
 
 function renderAnniversaries(){
   const now = new Date();
-  const source = records.anniversaries.length ? records.anniversaries : DEFAULT_RECORDS.anniversaries;
+  const source = records.anniversaries || [];
   const entries = source.map(item => ({item, date: targetDate(item, now)}));
   entries.sort((a, b) => Number(now >= dayAfter(a.date)) - Number(now >= dayAfter(b.date)) || a.date - b.date);
   anniversaryRows = entries.map(({item, date}) => {
