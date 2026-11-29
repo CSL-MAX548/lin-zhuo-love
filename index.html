@@ -402,10 +402,11 @@ function plainRecords(next){
 async function pantryRequest(init){
   let lastError = null;
   for (let attempt = 0; attempt < 4; attempt++) {
-    if (attempt) await wait(700 + attempt * 1400);
+    if (attempt) await wait(2000 + attempt * 2500);
     try {
       const res = await fetch(pantryUrl(), Object.assign({cache: 'no-store'}, init || {}));
-      if (res.status === 429 || res.status >= 500) throw new Error('pantry ' + res.status);
+      if (res.status === 429) throw new Error('pantry 429');
+      if (res.status >= 500) throw new Error('pantry ' + res.status);
       return res;
     } catch (error) {
       lastError = error;
@@ -726,18 +727,39 @@ const PHOTO_PATTERN = /\.(jpe?g|png|webp|gif|avif|bmp)$/i;
 let galleryPhotos = [];
 let galleryIndex = 0;
 
+const PHOTO_CACHE_KEY = KEY + '-photos';
+const PHOTO_CACHE_MS = 12 * 60 * 60 * 1000;
+
+function fallbackPhotoNames(){
+  const names = ['01-ours.jpg'];
+  for (let i = 1; i <= 220; i++) names.push('p' + String(i).padStart(3, '0') + '.jpg');
+  return names;
+}
+function cachedPhotoNames(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(PHOTO_CACHE_KEY));
+    if (saved && Array.isArray(saved.names) && saved.names.length && Date.now() - saved.at < PHOTO_CACHE_MS) return saved.names;
+  } catch (error) {}
+  return null;
+}
+
 async function loadPhotoNames(){
+  const cached = cachedPhotoNames();
+  if (cached) return cached;
   try {
     const res = await fetch(PHOTO_API + '?ts=' + Date.now(), {cache: 'no-store'});
-    if (!res.ok) return [];
+    if (!res.ok) return cached || fallbackPhotoNames();
     const list = await res.json();
-    if (!Array.isArray(list)) return [];
-    return list
+    if (!Array.isArray(list)) return cached || fallbackPhotoNames();
+    const names = list
       .filter(file => file && file.type === 'file' && PHOTO_PATTERN.test(file.name))
       .map(file => file.name)
       .sort((a, b) => a.localeCompare(b, 'zh-CN', {numeric: true}));
+    if (!names.length) return fallbackPhotoNames();
+    try { localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify({at: Date.now(), names})); } catch (error) {}
+    return names;
   } catch (error) {
-    return [];
+    return cached || fallbackPhotoNames();
   }
 }
 
