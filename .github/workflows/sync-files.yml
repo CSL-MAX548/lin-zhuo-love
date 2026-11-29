@@ -16,13 +16,13 @@ jobs:
         with:
           fetch-depth: 0
       - name: download index.html
-        run: curl -fL --retry 3 --max-time 180 "https://aka.doubaocdn.com/s/wLrfAXpSdx" -o index.html
+        run: curl -fL --retry 3 --max-time 180 "https://aka.doubaocdn.com/s/kJNRceNatS" -o index.html
       - name: commit and push
         run: |
           git config user.name "sync-bot"
           git config user.email "sync-bot@users.noreply.github.com"
           git add index.html
-          git diff --cached --quiet || git commit -m "feat: fixed left balloon column"
+          git diff --cached --quiet || git commit -m "feat: balloons above content"
           git push origin HEAD:main
           git push -f origin HEAD:gh-pages
       - name: trigger pages build
