@@ -277,6 +277,23 @@ body.night .horoscope-card{background:rgba(255,255,255,.08)}
 body.night #horoscopePanel{background:rgba(19,23,48,.96);border-color:rgba(190,180,255,.24)}
 body.night #horoscopePanel h2,body.night .horoscope-card h3{color:#f0c6e0}
 body.night .record-row,body.night .diary-card,body.night .mail-item{color:#e6e0f4}
+/* 夜间：清单纸条改成深色纸片，保证字看得清 */
+body.night :is(#wishList,#completedWishList,#anniversaryList) li:not(.empty){background:#3c3423;color:#ffe7b8;border:1px solid rgba(255,238,200,.16);box-shadow:2px 5px 9px rgba(0,0,0,.5)}
+body.night :is(#wishList,#completedWishList,#anniversaryList) li:nth-child(3n+2):not(.empty){background:#3e2432;color:#ffd3e4;border-color:rgba(255,214,231,.16)}
+body.night :is(#wishList,#completedWishList,#anniversaryList) li:nth-child(3n+3):not(.empty){background:#302848;color:#e7dbff;border-color:rgba(224,214,255,.16)}
+body.night :is(#wishList,#completedWishList,#anniversaryList) li:not(.empty)::before{background:rgba(255,250,230,.26)}
+body.night :is(#wishList,#completedWishList,#anniversaryList) .record-row{color:inherit}
+body.night :is(#wishList,#completedWishList,#anniversaryList) .record-meta{color:#c9bedd;opacity:.92}
+body.night .wish-check span{color:inherit}
+body.night .wish-done-title{color:#e8d6ea}
+body.night .record-form label{color:#bfb4d8}
+body.night #diaryList li{background:rgba(255,247,251,.06);border-color:rgba(190,180,255,.2)}
+body.night #diaryList .diary-text{color:#efe9fb}
+body.night #diaryList .diary-date{color:#b0a6cc}
+body.night #mailList>li{background:rgba(22,26,52,.92);border-color:rgba(190,180,255,.18)}
+body.night .record-meta{color:#cdc2e2}
+body.night .record-body{color:#efe9fb}
+body.night .admin-delete{background:rgba(255,255,255,.08);border-color:rgba(230,160,185,.45);color:#ffc2d5}
 </style></head>
 <body>
 <div id="nightSky" aria-hidden="true"><canvas id="starCanvas"></canvas></div>
