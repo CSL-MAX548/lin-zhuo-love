@@ -17,13 +17,13 @@ jobs:
         with:
           fetch-depth: 0
       - name: download index.html
-        run: curl -fL --retry 3 --max-time 180 "https://aka.doubaocdn.com/s/2UainRRcMi" -o index.html
+        run: curl -fL --retry 3 --max-time 180 "https://aka.doubaocdn.com/s/i0XyE33cIM" -o index.html
       - name: commit and push
         run: |
           git config user.name "sync-bot"
           git config user.email "sync-bot@users.noreply.github.com"
           git add -A index.html
-          if ! git diff --cached --quiet; then git commit -m "fix: star canvas TAU"; fi
+          if ! git diff --cached --quiet; then git commit -m "style: night panel opacity"; fi
           git push -f origin HEAD:main
           git push -f origin HEAD:gh-pages
       - name: trigger pages build
