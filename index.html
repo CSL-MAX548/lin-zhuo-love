@@ -242,8 +242,44 @@ body{overflow-x:clip}
 .diary-list .admin-row{margin-top:2px}
 .empty-note{grid-column:1/-1;margin:0;font-size:13.5px;color:#9a7d8c;text-align:center;padding:14px 0}
 .record-form select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#c98faa 50%),linear-gradient(135deg,#c98faa 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 13px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:38px}
+/* ───────── 夜间观看模式（北京时间 19:00-07:00） ───────── */
+#nightSky{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:0;transition:opacity 1.1s ease;background:radial-gradient(ellipse at 74% 10%,#2b2560 0%,#141a38 38%,#080b1c 100%)}
+#nightSky canvas{display:block;width:100%;height:100%}
+body.night #nightSky{opacity:1}
+body.night{background:linear-gradient(160deg,#0b0f24,#101430 46%,#0a0d20);color:#e6e0f4}
+body.night:before{opacity:.16}
+body.night #login{background:linear-gradient(135deg,rgba(11,15,36,.97),rgba(19,16,42,.97))}
+body.night .login-card,body.night .panel,body.night .hero-card{background:rgba(24,28,56,.66);border-color:rgba(186,180,255,.18);box-shadow:0 18px 55px rgba(0,0,0,.42)}
+body.night .hero{background:linear-gradient(125deg,rgba(72,58,132,.9),rgba(38,34,84,.88)),radial-gradient(circle at 50% 26%,rgba(150,140,255,.32),transparent 62%);box-shadow:0 20px 55px rgba(0,0,0,.4)}
+body.night .site-header{background:rgba(11,14,32,.9);border-bottom-color:rgba(180,170,255,.18)}
+body.night .brand{color:#f1c3dd}
+body.night .nav a{color:#c5bae6}
+body.night .nav a:hover{background:rgba(255,255,255,.08)}
+body.night .section-title h2,body.night .panel h3{color:#f2c6e1}
+body.night .section-title p,body.night .stat .label,body.night .empty,body.night .empty-note,body.night .small-note,body.night .music-meta span,body.night .footer,body.night .diary-date{color:#a79ec6}
+body.night .stat .num{color:#f5bcdd}
+body.night .letter{background:rgba(14,18,42,.62);border-color:rgba(180,170,255,.2);color:#ded5f2}
+body.night .diary-text{color:#ded5f2}
+body.night :is(#wishList,#completedWishList,#anniversaryList){background:repeating-linear-gradient(0deg,rgba(30,34,68,.82) 0 26px,rgba(25,29,60,.82) 26px 27px)}
+body.night input,body.night textarea,body.night select{background:rgba(255,255,255,.09);border-color:rgba(190,180,255,.28);color:#f1ecfb}
+body.night .field{background:rgba(255,255,255,.08);border-color:rgba(190,180,255,.3);color:#efe9fb}
+body.night .soft-btn,body.night .upload-label{background:rgba(255,255,255,.11);border-color:rgba(190,180,255,.26);color:#f3cfe3}
+body.night .music-dock{background:rgba(18,22,46,.9);border-color:rgba(190,180,255,.24);color:#e4dcf5;box-shadow:0 8px 25px rgba(0,0,0,.4)}
+body.night dialog{background:#141a34;color:#eae5f7;border-color:rgba(190,180,255,.24)}
+body.night dialog::backdrop{background:rgba(4,6,16,.72)}
+body.night .memory-panel .memory-sky{border-color:rgba(196,190,255,.22);box-shadow:0 20px 48px rgba(0,0,0,.45)}
+body.night .memory-sky{background:radial-gradient(ellipse at 28% 18%,#1d2652,#0a0e24 72%)}
+body.night .memory-sky:before,body.night .memory-sky:after{opacity:0}
+body.night .memory-sky .photo img{box-shadow:0 6px 18px rgba(0,0,0,.55);border-color:rgba(255,255,255,.7)}
+body.night .memory-sky .wall-empty{background:rgba(16,20,44,.9);color:#e6dff6}
+body.night .toast{background:#2a2350;color:#f2ecff}
+body.night .horoscope-card{background:rgba(255,255,255,.08)}
+body.night #horoscopePanel{background:rgba(19,23,48,.96);border-color:rgba(190,180,255,.24)}
+body.night #horoscopePanel h2,body.night .horoscope-card h3{color:#f0c6e0}
+body.night .record-row,body.night .diary-card,body.night .mail-item{color:#e6e0f4}
 </style></head>
 <body>
+<div id="nightSky" aria-hidden="true"><canvas id="starCanvas"></canvas></div>
 <div id="horoscope">
   <button type="button" id="horoscopeToggle" class="soft-btn" aria-expanded="false" aria-controls="horoscopePanel">每日星座运势</button>
   <div id="horoscopePanel" hidden>
@@ -1463,6 +1499,134 @@ setInterval(() => {
   }
 }, 1200);
 setInterval(renderClock, 1000);
+
+/* ───────── 夜间模式：星空 + 流星（北京时间 19:00-07:00） ───────── */
+function beijingHour(){
+  return new Date(Date.now() + 8 * 3600 * 1000).getUTCHours();
+}
+function isNightNow(){
+  const h = beijingHour();
+  return h >= 19 || h < 7;
+}
+const starCanvas = document.getElementById('starCanvas');
+const starCtx = starCanvas ? starCanvas.getContext('2d') : null;
+let starField = [], meteors = [], starRaf = null, starW = 0, starH = 0, starLastDraw = 0, meteorTimer = null;
+function starResize(){
+  if (!starCanvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  starW = window.innerWidth;
+  starH = window.innerHeight;
+  starCanvas.width = Math.round(starW * dpr);
+  starCanvas.height = Math.round(starH * dpr);
+  starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const count = Math.max(38, Math.min(170, Math.round(starW * starH / 9000)));
+  starField = [];
+  for (let i = 0; i < count; i++) {
+    starField.push({
+      x: Math.random() * starW,
+      y: Math.random() * starH * .94,
+      r: .5 + Math.random() * 1.7,
+      base: .35 + Math.random() * .55,
+      phase: Math.random() * Math.Tau,
+      speed: .6 + Math.random() * 1.4
+    });
+  }
+}
+function drawStars(t){
+  if (!starCtx) return;
+  starCtx.clearRect(0, 0, starW, starH);
+  /* 银河带：一层极淡的雾 */
+  const band = starCtx.createLinearGradient(0, 0, starW, starH);
+  band.addColorStop(0, 'rgba(120,130,255,0)');
+  band.addColorStop(.5, 'rgba(140,150,255,.055)');
+  band.addColorStop(1, 'rgba(120,130,255,0)');
+  starCtx.fillStyle = band;
+  starCtx.fillRect(0, 0, starW, starH);
+  const sec = t / 1000;
+  starField.forEach(s => {
+    const tw = s.base + Math.sin(sec * s.speed + s.phase) * .3;
+    const a = Math.max(.08, Math.min(1, tw));
+    starCtx.beginPath();
+    starCtx.fillStyle = 'rgba(255,252,240,' + a.toFixed(3) + ')';
+    starCtx.arc(s.x, s.y, s.r, 0, Math.Tau);
+    starCtx.fill();
+    if (s.r > 1.6) {
+      starCtx.beginPath();
+      starCtx.fillStyle = 'rgba(200,220,255,' + (a * .18).toFixed(3) + ')';
+      starCtx.arc(s.x, s.y, s.r * 2.6, 0, Math.Tau);
+      starCtx.fill();
+    }
+  });
+  meteors.forEach(m => {
+    const p = Math.min(1, (t - m.t0) / m.dur);
+    if (p < 0 || p > 1) return;
+    const headX = m.x0 + m.dx * p, headY = m.y0 + m.dy * p;
+    const tailX = headX - m.dx * .22, tailY = headY - m.dy * .22;
+    const g = starCtx.createLinearGradient(tailX, tailY, headX, headY);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(.55, 'rgba(190,215,255,' + (.35 * (1 - p)).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,255,255,' + (.85 * (1 - p)).toFixed(3) + ')');
+    starCtx.strokeStyle = g;
+    starCtx.lineWidth = 1.8;
+    starCtx.beginPath();
+    starCtx.moveTo(tailX, tailY);
+    starCtx.lineTo(headX, headY);
+    starCtx.stroke();
+    starCtx.beginPath();
+    starCtx.fillStyle = 'rgba(255,255,255,' + (.75 * (1 - p)).toFixed(3) + ')';
+    starCtx.arc(headX, headY, 1.6, 0, Math.Tau);
+    starCtx.fill();
+  });
+  meteors = meteors.filter(m => t - m.t0 < m.dur + 60);
+}
+function spawnMeteor(){
+  if (document.hidden || !starField.length) return;
+  const fromLeft = Math.random() < .7;
+  const startX = fromLeft ? starW * (.02 + Math.random() * .35) : starW * (.55 + Math.random() * .4);
+  const startY = starH * (.02 + Math.random() * .28);
+  const len = 130 + Math.random() * 150;
+  const ang = fromLeft ? (.42 + Math.random() * .18) : (Math.PI - .42 - Math.random() * .18);
+  meteors.push({
+    x0: startX, y0: startY,
+    dx: Math.cos(ang) * len, dy: Math.sin(ang) * len,
+    t0: performance.now(),
+    dur: 700 + Math.random() * 400
+  });
+}
+function starLoop(t){
+  starRaf = requestAnimationFrame(starLoop);
+  if (document.hidden) return;
+  if (t - starLastDraw < 33) return; /* 约 30fps，省电 */
+  starLastDraw = t;
+  drawStars(t);
+}
+function startNightSky(){
+  if (!starCanvas || starRaf) return;
+  starResize();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    drawStars(0);
+    return;
+  }
+  starRaf = requestAnimationFrame(starLoop);
+  meteorTimer = setInterval(() => { if (Math.random() < .8) spawnMeteor(); }, 5200);
+}
+function stopNightSky(){
+  if (starRaf) cancelAnimationFrame(starRaf);
+  starRaf = null;
+  if (meteorTimer) clearInterval(meteorTimer);
+  meteorTimer = null;
+  meteors = [];
+  if (starCtx) starCtx.clearRect(0, 0, starW, starH);
+}
+function applyNightMode(){
+  const on = isNightNow();
+  document.body.classList.toggle('night', on);
+  if (on) startNightSky(); else stopNightSky();
+  return on;
+}
+applyNightMode();
+window.addEventListener('resize', () => { if (document.body.classList.contains('night')) { starResize(); drawStars(performance.now()); } });
+setInterval(applyNightMode, 60000);
 </script>
 </body>
 </html>
