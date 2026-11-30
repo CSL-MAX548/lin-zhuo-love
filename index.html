@@ -1508,6 +1508,7 @@ function isNightNow(){
   const h = beijingHour();
   return h >= 19 || h < 7;
 }
+const TAU = Math.PI * 2;
 const starCanvas = document.getElementById('starCanvas');
 const starCtx = starCanvas ? starCanvas.getContext('2d') : null;
 let starField = [], meteors = [], starRaf = null, starW = 0, starH = 0, starLastDraw = 0, meteorTimer = null;
@@ -1527,7 +1528,7 @@ function starResize(){
       y: Math.random() * starH * .94,
       r: .5 + Math.random() * 1.7,
       base: .35 + Math.random() * .55,
-      phase: Math.random() * Math.Tau,
+      phase: Math.random() * TAU,
       speed: .6 + Math.random() * 1.4
     });
   }
@@ -1548,12 +1549,12 @@ function drawStars(t){
     const a = Math.max(.08, Math.min(1, tw));
     starCtx.beginPath();
     starCtx.fillStyle = 'rgba(255,252,240,' + a.toFixed(3) + ')';
-    starCtx.arc(s.x, s.y, s.r, 0, Math.Tau);
+    starCtx.arc(s.x, s.y, s.r, 0, TAU);
     starCtx.fill();
     if (s.r > 1.6) {
       starCtx.beginPath();
       starCtx.fillStyle = 'rgba(200,220,255,' + (a * .18).toFixed(3) + ')';
-      starCtx.arc(s.x, s.y, s.r * 2.6, 0, Math.Tau);
+      starCtx.arc(s.x, s.y, s.r * 2.6, 0, TAU);
       starCtx.fill();
     }
   });
@@ -1574,7 +1575,7 @@ function drawStars(t){
     starCtx.stroke();
     starCtx.beginPath();
     starCtx.fillStyle = 'rgba(255,255,255,' + (.75 * (1 - p)).toFixed(3) + ')';
-    starCtx.arc(headX, headY, 1.6, 0, Math.Tau);
+    starCtx.arc(headX, headY, 1.6, 0, TAU);
     starCtx.fill();
   });
   meteors = meteors.filter(m => t - m.t0 < m.dur + 60);
