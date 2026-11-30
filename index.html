@@ -248,7 +248,7 @@ body{overflow-x:clip}
 body.night #nightSky{opacity:1}
 body.night{background:linear-gradient(160deg,#0b0f24,#101430 46%,#0a0d20);color:#e6e0f4}
 body.night:before{opacity:.16}
-body.night #login{background:linear-gradient(135deg,rgba(11,15,36,.97),rgba(19,16,42,.97))}
+body.night #login{background:linear-gradient(135deg,rgba(9,12,30,.7),rgba(19,15,42,.72))}
 body.night .login-card,body.night .panel,body.night .hero-card{background:rgba(24,28,56,.66);border-color:rgba(186,180,255,.18);box-shadow:0 18px 55px rgba(0,0,0,.42)}
 body.night .hero{background:linear-gradient(125deg,rgba(72,58,132,.9),rgba(38,34,84,.88)),radial-gradient(circle at 50% 26%,rgba(150,140,255,.32),transparent 62%);box-shadow:0 20px 55px rgba(0,0,0,.4)}
 body.night .site-header{background:rgba(11,14,32,.9);border-bottom-color:rgba(180,170,255,.18)}
@@ -1603,8 +1603,8 @@ function starLoop(t){
 function startNightSky(){
   if (!starCanvas || starRaf) return;
   starResize();
+  drawStars(performance.now()); /* 先画一帧，切到前台立刻有星星 */
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    drawStars(0);
     return;
   }
   starRaf = requestAnimationFrame(starLoop);
