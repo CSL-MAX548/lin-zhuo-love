@@ -1254,7 +1254,7 @@ $('diaryForm').onsubmit = async event => {
   if (!text) { toast('先写下今天的一句吧'); return; }
   try {
     const entry = {id: newId(), date, mood, title: text, at: new Date().toISOString()};
-    await commit(Object.assign({}, records, {diary: [entry].concat(records.diary || [])}, '今天的心情记下了 ♡'));
+    await commit(Object.assign({}, records, {diary: [entry].concat(records.diary || [])}), '今天的心情记下了 ♡');
     form.reset();
     setDiaryDate();
   } catch (error) {
