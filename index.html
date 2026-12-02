@@ -518,8 +518,10 @@ function plainRecords(next){
 }
 async function pantryRequest(init){
   let lastError = null;
+  /* 退避改短：不再让用户对着按钮干等十几秒 */
+  const backoff = [0, 700, 1600, 3500];
   for (let attempt = 0; attempt < 4; attempt++) {
-    if (attempt) await wait(2000 + attempt * 2500);
+    if (backoff[attempt]) await wait(backoff[attempt]);
     try {
       const res = await fetch(pantryUrl(), Object.assign({cache: 'no-store'}, init || {}));
       if (res.status === 429) throw new Error('pantry 429');
@@ -541,10 +543,51 @@ async function pantryWrite(next){
   const res = await pantryRequest({
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(plainRecords(next))
+    body: JSON.stringify(plainRecords(next)),
+    keepalive: true
   });
   if (!res.ok) throw new Error('pantry write ' + res.status);
 }
+/* 后台同步队列：保存先落本机+立刻显示，只有一次在途请求，短时间多次保存合并成一次上传 */
+let cloudQueue = null, cloudTimer = null, cloudInFlight = false, cloudWarned = false;
+
+function scheduleCloudWrite(next){
+  cloudQueue = next;
+  if (cloudTimer) return;
+  cloudTimer = setTimeout(pushCloudWrite, 800);
+}
+
+async function pushCloudWrite(){
+  cloudTimer = null;
+  if (cloudInFlight) return;
+  const next = cloudQueue;
+  cloudQueue = null;
+  if (!next) return;
+  cloudInFlight = true;
+  try {
+    await pantryWrite(next);
+    if (cloudQueue) localStorage.setItem(KEY + '-pending', JSON.stringify(cloudQueue));
+    else localStorage.removeItem(KEY + '-pending');
+    cloudWarned = false;
+  } catch (error) {
+    localStorage.setItem(KEY + '-pending', JSON.stringify(cloudQueue || next));
+    if (!cloudWarned) {
+      cloudWarned = true;
+      toast('网络有点慢，这条先存在本机了，会自动补传 ♡');
+    }
+  } finally {
+    cloudInFlight = false;
+    if (cloudQueue) scheduleCloudWrite(cloudQueue);
+  }
+}
+/* 关页面/切后台时，把还排队的改动立刻发出去，别丢 */
+function flushCloudNow(){
+  if (!cloudQueue) return;
+  if (cloudTimer) { clearTimeout(cloudTimer); cloudTimer = null; }
+  pushCloudWrite();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushCloudNow(); });
+window.addEventListener('pagehide', flushCloudNow);
 function normalizeAnswers(value){
   if (!value) return [];
   if (Array.isArray(value)) return value.filter(item => item && typeof item === 'object');
@@ -679,15 +722,21 @@ async function initStorage(){
 }
 
 async function commit(next, okMsg){
-  const status = await writeRecords(next);
+  /* 先把界面更新好、存进本机，云端同步放到后台，不再让按钮转圈等上传 */
   records = next;
-  renderAllLists();
   localStorage.setItem(KEY + '-records', JSON.stringify(next));
+  renderAllLists();
+  if (cloudMode && pantryOn()) {
+    scheduleCloudWrite(next);
+    if (okMsg) toast(okMsg);
+    return;
+  }
+  const status = await writeRecords(next);
   if (status === 'queued') {
     toast((okMsg ? okMsg + ' · ' : '') + '先存在这台设备上，稍后自动同步');
     return;
   }
-  if (okMsg) toast(okMsg + (cloudMode && pantryOn() ? ' · 已同步给 TA' : ''));
+  if (okMsg) toast(okMsg + (cloudMode ? ' · 已同步给 TA' : ''));
 }
 async function flushPending(){
   let pending = null;
@@ -701,8 +750,7 @@ async function flushPending(){
 }
 async function addRecord(group, item, okMsg){
   try {
-    const latest = await readRecords();
-    const next = {...latest, [group]: [...(latest[group] || []), item]};
+    const next = {...records, [group]: [...(records[group] || []), item]};
     await commit(next, okMsg);
     return true;
   } catch (error) {
@@ -810,10 +858,9 @@ function wishRow(item){
 
 async function toggleWish(id, done){
   try {
-    const latest = await readRecords();
-    const wishes = (latest.wishes || []).map(wish =>
+    const wishes = (records.wishes || []).map(wish =>
       wish.id === id ? {...wish, done, doneAt: done ? new Date().toISOString() : ''} : wish);
-    await commit({...latest, wishes}, done ? '心愿达成，恭喜你们 ♡' : '已放回心愿清单');
+    await commit({...records, wishes}, done ? '心愿达成，恭喜你们 ♡' : '已放回心愿清单');
   } catch (error) {
     toast('保存失败了，等一会儿再试一次');
     renderWishes();
@@ -943,8 +990,7 @@ async function removeRecord(group, id){
   const item = (records[group] || []).find(entry => entry.id === id);
   if (!await askConfirm('确认删除「' + (item && item.title ? item.title : '这条记录') + '」？删掉后就找不回来了。')) return;
   try {
-    const latest = await readRecords();
-    const next = Object.assign({}, latest, {[group]: (latest[group] || []).filter(entry => entry.id !== id)});
+    const next = Object.assign({}, records, {[group]: (records[group] || []).filter(entry => entry.id !== id)});
     await commit(next, '已删除');
   } catch (error) {
     toast('删除失败了，等一会儿再试一次');
@@ -1207,9 +1253,8 @@ $('diaryForm').onsubmit = async event => {
   const mood = String(fields.get('mood') || '😊');
   if (!text) { toast('先写下今天的一句吧'); return; }
   try {
-    const latest = await readRecords();
     const entry = {id: newId(), date, mood, title: text, at: new Date().toISOString()};
-    await commit(Object.assign({}, latest, {diary: [entry].concat(latest.diary || [])}, '今天的心情记下了 ♡'));
+    await commit(Object.assign({}, records, {diary: [entry].concat(records.diary || [])}, '今天的心情记下了 ♡'));
     form.reset();
     setDiaryDate();
   } catch (error) {
@@ -1488,6 +1533,8 @@ async function refreshFromCloud(){
   if (!cloudMode) return;
   if (document.hidden) return;
   if (!$('login').classList.contains('hidden')) return;
+  /* 本地还有没传上去的改动时不要用云端覆盖，否则刚写的会"消失" */
+  if (cloudInFlight || cloudQueue || cloudTimer) return;
   if (pantryOn()) await flushPending();
   const active = document.activeElement;
   if (active && active.closest && active.closest('#site') && /INPUT|TEXTAREA|SELECT/.test(active.tagName)) return;
@@ -1496,7 +1543,7 @@ async function refreshFromCloud(){
     renderAllLists();
   } catch (error) {}
 }
-if (PANTRY_ID || CLOUD_URL || supaOn()) setInterval(refreshFromCloud, 35000);
+if (PANTRY_ID || CLOUD_URL || supaOn()) setInterval(refreshFromCloud, 60000);
 
 initStorage().then(() => {
   renderAllLists();
