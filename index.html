@@ -1529,7 +1529,7 @@ function enter(){
 $('enterButton').onclick = enter;
 
 /* ───────── 共享模式轮询 ───────── */
-async function refreshFromCloud(){
+async function refreshFromCloud(force){
   if (!cloudMode) return;
   if (document.hidden) return;
   if (!$('login').classList.contains('hidden')) return;
@@ -1537,13 +1537,21 @@ async function refreshFromCloud(){
   if (cloudInFlight || cloudQueue || cloudTimer) return;
   if (pantryOn()) await flushPending();
   const active = document.activeElement;
-  if (active && active.closest && active.closest('#site') && /INPUT|TEXTAREA|SELECT/.test(active.tagName)) return;
+  if (!force && active && active.closest && active.closest('#site') && /INPUT|TEXTAREA|SELECT/.test(active.tagName)) return;
   try {
     records = await readRecords();
     renderAllLists();
   } catch (error) {}
 }
 if (PANTRY_ID || CLOUD_URL || supaOn()) setInterval(refreshFromCloud, 60000);
+/* 打开表单准备写之前，先悄悄拉一次最新，减少两个人同时写互相覆盖的可能 */
+['anniversaryForm', 'wishForm', 'diaryForm', 'mailForm'].forEach(id => {
+  const form = $(id);
+  if (!form) return;
+  form.addEventListener('input', () => { form.dataset.dirty = '1'; });
+  form.addEventListener('reset', () => { delete form.dataset.dirty; });
+  form.addEventListener('focusin', () => { if (!form.dataset.dirty) refreshFromCloud(true); });
+});
 
 initStorage().then(() => {
   renderAllLists();
