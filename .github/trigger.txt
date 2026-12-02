@@ -1,1 +1,1 @@
-2026-12-02T14:05:00+08:00 fix-applySeason
+2026-12-02T14:12:00+08:00 weather-refresh
