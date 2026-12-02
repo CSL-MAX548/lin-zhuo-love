@@ -6,19 +6,25 @@
 <meta name="theme-color" content="#fff0f6">
 <title>林 · 卓 | Our Love Story</title>
 <style>
-:root{--pink:#f28eb5;--deep:#b85d85;--ink:#65475a;--muted:#a9899a;--glass:rgba(255,255,255,.72);--line:rgba(226,155,187,.28)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(135deg,#fff5f8,#fce8f1 48%,#f6eaff);min-height:100vh;overflow-x:hidden}
+:root{--pink:#f28eb5;--deep:#b85d85;--ink:#65475a;--muted:#a9899a;--glass:rgba(255,255,255,.72);--line:rgba(226,155,187,.28);
+--bg1:#fff5f8;--bg2:#fce8f1;--bg3:#f6eaff;--hero1:rgba(249,190,211,.82);--hero2:rgba(222,193,238,.78);--accent:#cf7fa2;--title:#b9678e;--primary1:#f3a0bf;--primary2:#d88cbd;--season-tint:rgba(255,255,255,.06)}
+/* 四季配色：跟着月份自动换（春 3-5 / 夏 6-8 / 秋 9-11 / 冬 12-2） */
+body[data-season="spring"]{--bg1:#fff6f9;--bg2:#ffe7f0;--bg3:#f0fbec;--hero1:rgba(250,182,206,.84);--hero2:rgba(206,232,196,.76);--accent:#d4789c;--title:#b95b83;--pink:#ef8db0;--deep:#b4557c;--primary1:#f4a3c1;--primary2:#cbdcb4;--season-tint:rgba(255,214,229,.16)}
+body[data-season="summer"]{--bg1:#f4fbff;--bg2:#e6f4fd;--bg3:#fdf3ea;--hero1:rgba(150,203,238,.86);--hero2:rgba(255,203,168,.76);--accent:#5d9dc9;--title:#4f8cb8;--pink:#7db9dd;--deep:#4b83ab;--primary1:#8fcbea;--primary2:#f7b48d;--season-tint:rgba(214,239,255,.18)}
+body[data-season="autumn"]{--bg1:#fffaf3;--bg2:#fdeedf;--bg3:#f6e6e5;--hero1:rgba(244,183,138,.86);--hero2:rgba(214,158,178,.76);--accent:#c67f4e;--title:#b06a45;--pink:#eaa377;--deep:#a9623d;--primary1:#f0ab7d;--primary2:#c98b9f;--season-tint:rgba(255,232,208,.18)}
+body[data-season="winter"]{--bg1:#f7fbff;--bg2:#ecf1fb;--bg3:#f6f0fb;--hero1:rgba(174,201,235,.86);--hero2:rgba(206,190,232,.78);--accent:#7f9cc9;--title:#62779f;--pink:#a5bede;--deep:#5e7699;--primary1:#9fbde3;--primary2:#bda8dd;--season-tint:rgba(226,238,255,.2)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2) 48%,var(--bg3));min-height:100vh;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.34;background-image:radial-gradient(#fff 1.2px,transparent 1.2px);background-size:26px 26px;z-index:-1}
 button,input,textarea{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
 #login{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,rgba(255,239,246,.97),rgba(246,232,255,.97))}
 .login-card,.panel,.hero-card{background:var(--glass);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8);box-shadow:0 18px 55px rgba(190,112,151,.13);border-radius:28px}
-.login-card{width:min(420px,100%);padding:38px 30px;text-align:center}.logo-heart{font-size:42px;animation:pulse 1.8s infinite}.login-card h1{font-family:Georgia,serif;font-weight:500;letter-spacing:3px;margin:10px 0 4px;color:#b75f87}.login-card p{color:var(--muted);font-size:14px}.field{width:100%;padding:14px 16px;border:1px solid #f1c9d9;border-radius:14px;background:#fff9fc;outline:none;color:var(--ink);margin:12px 0}.field:focus{border-color:var(--pink);box-shadow:0 0 0 3px #f8dce8}.primary{background:linear-gradient(110deg,#f3a0bf,#d88cbd);color:white;border-radius:999px;padding:13px 24px;box-shadow:0 8px 20px #e6a6c355}.primary:hover{filter:brightness(1.04);transform:translateY(-1px)}.small-note{font-size:12px;color:#b79aaa;line-height:1.7}
-header{max-width:1120px;margin:auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-family:Georgia,serif;font-size:21px;letter-spacing:2px;color:#b65f87}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{color:#9a7187;text-decoration:none;font-size:13px;padding:8px 12px;border-radius:30px}.nav a:hover{background:#fff8fb}
-main{max-width:1120px;margin:auto;padding:8px 24px 70px}.hero{min-height:430px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;border-radius:34px;background:linear-gradient(125deg,rgba(249,190,211,.82),rgba(222,193,238,.78)),radial-gradient(circle at 50% 30%,#fff,transparent 60%);box-shadow:0 20px 55px #c989ad33}
+.login-card{width:min(420px,100%);padding:38px 30px;text-align:center}.logo-heart{font-size:42px;animation:pulse 1.8s infinite}.login-card h1{font-family:Georgia,serif;font-weight:500;letter-spacing:3px;margin:10px 0 4px;color:#b75f87}.login-card p{color:var(--muted);font-size:14px}.field{width:100%;padding:14px 16px;border:1px solid #f1c9d9;border-radius:14px;background:#fff9fc;outline:none;color:var(--ink);margin:12px 0}.field:focus{border-color:var(--pink);box-shadow:0 0 0 3px #f8dce8}.primary{background:linear-gradient(110deg,var(--primary1),var(--primary2));color:white;border-radius:999px;padding:13px 24px;box-shadow:0 8px 20px #e6a6c355}.primary:hover{filter:brightness(1.04);transform:translateY(-1px)}.small-note{font-size:12px;color:#b79aaa;line-height:1.7}
+header{max-width:1120px;margin:auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-family:Georgia,serif;font-size:21px;letter-spacing:2px;color:var(--title)}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{color:#9a7187;text-decoration:none;font-size:13px;padding:8px 12px;border-radius:30px}.nav a:hover{background:#fff8fb}
+main{max-width:1120px;margin:auto;padding:8px 24px 70px}.hero{min-height:430px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;border-radius:34px;background:linear-gradient(125deg,var(--hero1),var(--hero2)),radial-gradient(circle at 50% 30%,#fff,transparent 60%);box-shadow:0 20px 55px #c989ad33}
 .hero:before,.hero:after{content:"✦";position:absolute;color:#fff9;font-size:90px}.hero:before{left:9%;top:13%}.hero:after{right:11%;bottom:12%;font-size:65px}.hero-content{position:relative;z-index:1;padding:30px}.eyebrow{letter-spacing:5px;text-transform:uppercase;font:12px Georgia,serif;color:#fff}.hero h1{font-family:Georgia,"Songti SC",serif;font-weight:400;color:white;font-size:clamp(42px,8vw,76px);margin:14px 0;text-shadow:0 3px 18px #a95d8666}.hero .sub{color:#fff;font-size:15px;letter-spacing:3px}.since{margin:26px auto 0;padding:12px 22px;border:1px solid #ffffff9c;border-radius:30px;color:white;display:inline-block;background:#ffffff24;backdrop-filter:blur(8px)}
-.section-title{text-align:center;margin:55px 0 24px}.section-title h2{font:400 30px Georgia,"Songti SC",serif;color:#b9678e;margin:0 0 8px}.section-title p{color:var(--muted);font-size:13px;margin:0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}.stat{padding:22px 12px;text-align:center}.stat .num{font:36px Georgia,serif;color:#cf7fa2}.stat .label{font-size:12px;color:#a9899a;margin-top:7px}
-.panel{padding:24px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel h3{font:400 22px Georgia,"Songti SC",serif;color:#bd6c91;margin:0 0 15px}.panel p{line-height:1.8}
+.section-title{text-align:center;margin:55px 0 24px}.section-title h2{font:400 30px Georgia,"Songti SC",serif;color:var(--title);margin:0 0 8px}.section-title p{color:var(--muted);font-size:13px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}.stat{padding:22px 12px;text-align:center}.stat .num{font:36px Georgia,serif;color:var(--accent)}.stat .label{font-size:12px;color:var(--muted);margin-top:7px}
+.panel{padding:24px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel h3{font:400 22px Georgia,"Songti SC",serif;color:var(--title);margin:0 0 15px}.panel p{line-height:1.8}
 .letter{background:linear-gradient(145deg,#fff8fb,#fff);border:1px solid #f5dce7;border-radius:20px;padding:25px;line-height:2;white-space:pre-wrap;min-height:180px;color:#866176}
 .photo-tools{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}.upload-label,.soft-btn{padding:10px 17px;border-radius:30px;background:#fff2f7;color:#b9698e;border:1px solid #f2d2df;font-size:13px}.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.photo{aspect-ratio:1/1;border-radius:17px;overflow:hidden;background:#fff1f6;position:relative}.photo img{width:100%;height:100%;object-fit:cover}.photo button{position:absolute;top:8px;right:8px;border-radius:50%;width:28px;height:28px;background:#ffffffd9;color:#a94f79}.empty{grid-column:1/-1;text-align:center;padding:40px 12px;color:#b99cac;font-size:13px}
 .music-row{display:flex;align-items:center;gap:15px;flex-wrap:wrap}.disc{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff 0 8%,#e7a4c0 9% 17%,#8e678e 18% 20%,#e9b3ca 21% 100%);box-shadow:0 5px 15px #c78ba744;animation:spin 7s linear infinite;animation-play-state:paused}.disc.playing{animation-play-state:running}.music-meta{flex:1;min-width:130px}.music-meta b{display:block;color:#98657f}.music-meta span{font-size:12px;color:#b99aaa}.footer{text-align:center;color:#b795a7;font:13px Georgia,serif;padding:38px 10px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#865d78;color:white;padding:10px 18px;border-radius:30px;box-shadow:0 8px 25px #6d3d5a33;z-index:40;font-size:13px}
@@ -294,6 +300,65 @@ body.night #mailList>li{background:rgba(22,26,52,.92);border-color:rgba(190,180,
 body.night .record-meta{color:#cdc2e2}
 body.night .record-body{color:#efe9fb}
 body.night .admin-delete{background:rgba(255,255,255,.08);border-color:rgba(230,160,185,.45);color:#ffc2d5}
+/* ───────── 下次见面倒计时 + 两地天气 ───────── */
+.meet-card{padding:24px;margin-top:16px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center;background:rgba(255,255,255,.66);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(8px)}
+.meet-count{text-align:center}
+.meet-count .kicker{font:11px Georgia,serif;letter-spacing:.32em;color:var(--muted);text-transform:uppercase}
+.meet-count .digits{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+.meet-unit{min-width:62px}
+.meet-unit b{display:block;font:400 clamp(30px,6vw,44px) Georgia,serif;color:var(--accent);line-height:1.05}
+.meet-unit span{font-size:11px;color:var(--muted);letter-spacing:.16em}
+.meet-count .meet-date{font-size:12.5px;color:var(--muted)}
+.meet-count .meet-hint{font-size:13px;color:var(--muted);line-height:1.7;margin:6px 0 0}
+.meet-weather{display:grid;gap:10px}
+.city-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid var(--line)}
+.city-row .city-name{font-weight:600;color:var(--ink)}
+.city-row .city-cond{font-size:12.5px;color:var(--muted)}
+.city-row .city-temp{font:400 22px Georgia,serif;color:var(--accent);white-space:nowrap}
+.city-row .city-temp small{font-size:12px;color:var(--muted);margin-left:6px}
+.meet-distance{text-align:center;font-size:13px;color:var(--muted);padding:2px 0}
+.meet-distance b{color:var(--accent);font-size:17px;font-family:Georgia,serif}
+.meet-admin{grid-column:1/-1;margin-top:4px;padding-top:16px;border-top:1px dashed var(--line)}
+.meet-admin summary{cursor:pointer;font-size:13px;color:var(--muted);letter-spacing:.06em}
+.meet-admin form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:12px}
+.meet-admin label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);flex:1;min-width:120px}
+.meet-admin input{width:100%;padding:10px 12px;border:1px solid #f2cadb;border-radius:12px;background:#fff;color:var(--ink);font-size:14px}
+@media(max-width:700px){.meet-card{grid-template-columns:1fr;gap:16px}}
+/* ───────── 我们的第一次：票根墙 ───────── */
+.ticket-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:20px 18px;margin-top:22px;padding:4px 2px}
+.ticket{position:relative;display:flex;min-height:112px;background:#fffaf2;border:1px solid #e8d3b6;border-radius:9px;box-shadow:2px 6px 15px #7a5a4a26;transform:rotate(-1.2deg);overflow:hidden;isolation:isolate}
+.ticket:nth-child(3n+2){transform:rotate(1.3deg);background:#fff7fb;border-color:#edc8db}
+.ticket:nth-child(3n+3){transform:rotate(-.3deg);background:#f7fbff;border-color:#c9dcec}
+.ticket:before,.ticket:after{content:"";position:absolute;left:calc(88px - 8px);width:16px;height:16px;border-radius:50%;background:var(--panel-bg,#fbf6f9);box-shadow:inset 0 1px 2px #b99c8a33;z-index:1}
+.ticket:before{top:-9px}
+.ticket:after{bottom:-9px}
+.ticket-stub{flex:none;width:88px;padding:13px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-right:1px dashed #dcc4a8;background:linear-gradient(180deg,#fffdf8,#fdf3e4)}
+.ticket:nth-child(3n+2) .ticket-stub{background:linear-gradient(180deg,#fffdfd,#fbe9f1);border-right-color:#e7c2d2}
+.ticket:nth-child(3n+3) .ticket-stub{background:linear-gradient(180deg,#fdfeff,#eaf3fb);border-right-color:#c6d8e8}
+.stub-label{font:10px Georgia,serif;letter-spacing:.24em;color:#b08a63;writing-mode:vertical-rl;text-orientation:mixed}
+.ticket:nth-child(3n+2) .stub-label{color:#bb7a94}
+.ticket:nth-child(3n+3) .stub-label{color:#6f8ba6}
+.stub-date{font:11px Georgia,serif;color:#a98f7a;writing-mode:vertical-rl;letter-spacing:.12em}
+.ticket-body{flex:1;min-width:0;padding:13px 15px;display:flex;flex-direction:column;gap:7px}
+.ticket-body h4{margin:0;font:400 17px Georgia,"Songti SC",serif;color:#8c5b44;line-height:1.35;overflow-wrap:anywhere}
+.ticket:nth-child(3n+2) .ticket-body h4{color:#9a5673}
+.ticket:nth-child(3n+3) .ticket-body h4{color:#4f7291}
+.ticket-note{margin:0;font-size:13px;line-height:1.7;color:#8a6f60;overflow-wrap:anywhere;white-space:pre-wrap}
+.ticket-photo{width:100%;max-height:118px;object-fit:cover;border-radius:5px;border:1px solid #fff;box-shadow:0 2px 8px #00000014}
+.ticket .admin-row{margin-top:auto}
+body.night .meet-card,body.night .city-row{background:rgba(255,255,255,.08);border-color:rgba(190,180,255,.24)}
+body.night .city-row .city-name{color:#efe9fb}
+body.night .city-row .city-cond,body.night .meet-count .meet-date,body.night .meet-count .meet-hint,body.night .meet-distance,body.night .meet-unit span{color:#a79ec6}
+body.night :is(.meet-unit b,.city-row .city-temp,.meet-distance b){color:#f5bcdd}
+body.night .ticket{background:#2a2438;border-color:rgba(255,220,190,.22);box-shadow:2px 6px 15px #00000055}
+body.night .ticket:nth-child(3n+2){background:#332437;border-color:rgba(255,200,225,.2)}
+body.night .ticket:nth-child(3n+3){background:#212b3d;border-color:rgba(190,220,255,.2)}
+body.night .ticket-stub{background:rgba(255,255,255,.05);border-right-color:rgba(255,230,200,.24)}
+body.night .ticket-body h4{color:#ffe0c4}
+body.night .ticket:nth-child(3n+2) .ticket-body h4{color:#ffd4e6}
+body.night .ticket:nth-child(3n+3) .ticket-body h4{color:#cfe3ff}
+body.night .ticket-note{color:#cfc4dd}
+body.night .stub-label,body.night .stub-date{color:#c9b6dc}
 </style></head>
 <body>
 <div id="nightSky" aria-hidden="true"><canvas id="starCanvas"></canvas></div>
@@ -331,6 +396,33 @@ body.night .admin-delete{background:rgba(255,255,255,.08);border-color:rgba(230,
     <div class="stat"><div class="num" id="hours">—</div><div class="label">相伴小时数</div></div>
   </div>
 </section>
+<div class="section-title" id="meet"><h2>Next Time We Meet</h2><p>把期待的日子，过成有盼头的日子</p></div>
+<section class="panel">
+  <div class="meet-card">
+    <div class="meet-count">
+      <div class="kicker">Countdown</div>
+      <div class="digits" id="meetDigits"></div>
+      <div class="meet-date" id="meetDate"></div>
+      <p class="meet-hint" id="meetHint"></p>
+    </div>
+    <div class="meet-weather">
+      <div class="city-row"><div><div class="city-name" id="cityNameA">嘉兴</div><div class="city-cond" id="cityCondA">天气加载中…</div></div><div class="city-temp" id="cityTempA">—</div></div>
+      <div class="meet-distance" id="meetDistance">—</div>
+      <div class="city-row"><div><div class="city-name" id="cityNameB">蚌埠</div><div class="city-cond" id="cityCondB">天气加载中…</div></div><div class="city-temp" id="cityTempB">—</div></div>
+    </div>
+    <div class="meet-admin hidden" id="meetAdmin">
+      <details>
+        <summary>管理：设置下次见面日期与城市</summary>
+        <form id="meetForm">
+          <label>见面日期<input type="date" name="date"></label>
+          <label>城市 A<input name="cityA" maxlength="16"></label>
+          <label>城市 B<input name="cityB" maxlength="16"></label>
+          <button class="primary" type="submit">保存设置</button>
+        </form>
+      </details>
+    </div>
+  </div>
+</section>
 
 <div class="section-title" id="anniversaries"><h2>纪念日清单</h2><p>给每一个值得庆祝的日子加上倒计时</p></div>
 <section class="panel">
@@ -358,6 +450,18 @@ body.night .admin-delete{background:rgba(255,255,255,.08);border-color:rgba(230,
   <button class="preview-arrow" id="previewNext" type="button" aria-label="下一张大图">›</button>
   <span id="previewCounter" aria-live="polite"></span>
 </dialog>
+<div class="section-title" id="firsts"><h2>Our Firsts</h2><p>每一张票根，都是我们故事的注脚</p></div>
+<section class="panel">
+  <form id="firstForm" class="record-form">
+    <label>第一次做了什么<input class="field" name="title" required maxlength="80" placeholder="例如第一次一起看电影"></label>
+    <label>那天的日期<input class="field" name="date" type="date" required></label>
+    <label class="full-field">那天想说的话<textarea class="field" name="note" maxlength="180" rows="2" placeholder="例如：你哭得比电影还凶，我偷偷笑了好久"></textarea></label>
+    <label>票根照片（可选）<input class="field" name="photo" maxlength="80" placeholder="photos 文件夹里的文件名，如 ticket01.jpg"></label>
+    <button class="primary" type="submit">贴上一张票根</button>
+  </form>
+  <div class="ticket-wall" id="firstWall"></div>
+  <p class="small-note" id="firstEmpty" style="margin-top:10px">还没有票根，从“第一次”开始记录下来吧 ♡</p>
+</section>
 <div class="section-title" id="wishes"><h2>心愿清单</h2><p>继续创造属于我们的故事</p></div>
 <section class="panel">
   <form id="wishForm" class="record-form">
@@ -452,7 +556,9 @@ const CLOUD_URL = '';
 const DATE_LABEL = new Intl.DateTimeFormat('zh-CN', {year:'numeric', month:'long', day:'numeric'});
 const DEFAULT_RECORDS = {
   anniversaries: [{id:'first', title:'恋爱 1 周年纪念日', date:'2026-02-12', annual:false}],
-  wishes: [], diary: [], questions: [], mail: []
+  wishes: [], diary: [], questions: [], mail: [], firsts: [],
+  /* meta：下次见面日期 + 两座城市（管理员可在页面里改） */
+  meta: {nextMeet:'', cityA:'嘉兴', cityB:'蚌埠'}
 };
 let records = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
 let cloudMode = false;
@@ -516,7 +622,9 @@ function plainRecords(next){
     wishes: next.wishes || [],
     diary: next.diary || [],
     questions: next.questions || [],
-    mail: next.mail || []
+    mail: next.mail || [],
+    firsts: next.firsts || [],
+    meta: next.meta && typeof next.meta === 'object' ? next.meta : {}
   };
 }
 async function pantryRequest(init){
@@ -632,9 +740,9 @@ function normalizeAnswers(value){
   return Object.keys(value).map(key => value[key]).filter(item => item && typeof item === 'object');
 }
 function normalize(raw){
-  const out = {anniversaries: [], wishes: [], diary: [], questions: [], mail: []};
+  const out = {anniversaries: [], wishes: [], diary: [], questions: [], mail: [], firsts: [], meta: {}};
   if (!raw || typeof raw !== 'object') return out;
-  for (const group of Object.keys(out)) {
+  for (const group of ['anniversaries', 'wishes', 'diary', 'questions', 'mail', 'firsts']) {
     const value = raw[group];
     if (!value) continue;
     if (Array.isArray(value)) {
@@ -646,6 +754,15 @@ function normalize(raw){
         return {...item, id: item.id || key};
       }).filter(Boolean);
     }
+  }
+  if (raw.meta && typeof raw.meta === 'object') {
+    out.meta = {
+      nextMeet: typeof raw.meta.nextMeet === 'string' ? raw.meta.nextMeet : '',
+      cityA: typeof raw.meta.cityA === 'string' && raw.meta.cityA.trim() ? raw.meta.cityA.trim() : '嘉兴',
+      cityB: typeof raw.meta.cityB === 'string' && raw.meta.cityB.trim() ? raw.meta.cityB.trim() : '蚌埠'
+    };
+  } else {
+    out.meta = {nextMeet:'', cityA:'嘉兴', cityB:'蚌埠'};
   }
   out.questions = out.questions.map(question => ({...question, answers: normalizeAnswers(question.answers)}));
   return out;
@@ -889,6 +1006,7 @@ function renderClock(){
   $('years').textContent = Math.max(0, parts.y);
   $('months').textContent = Math.max(0, parts.y * 12 + parts.m);
   $('hours').textContent = Math.max(0, Math.floor((now - START) / 3600000)).toLocaleString('zh-CN');
+  renderMeetTimer();
   updateAnniversaryTimers(now);
   if (!horoscopePanel.hidden) renderHoroscope(now);
   if (+now >= nextMailUnlock) renderMail();
@@ -1002,6 +1120,42 @@ function renderAllLists(){
   renderWishes();
   renderDiary();
   renderMail();
+  renderFirsts();
+  renderMeet();
+}
+/* ───────── 我们的第一次：票根墙 ───────── */
+function ticketDate(value){
+  const [year, month, day] = String(value || '').split('-');
+  if (!year || !month || !day) return String(value || '');
+  return year + '.' + month + '.' + day;
+}
+function renderFirsts(){
+  const wall = $('firstWall');
+  const items = (records.firsts || []).slice()
+    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  $('firstEmpty').hidden = items.length > 0;
+  wall.replaceChildren(...items.map(item => {
+    const card = element('article', '', 'ticket');
+    const stub = element('div', '', 'ticket-stub');
+    stub.append(element('span', 'FIRST', 'stub-label'), element('span', ticketDate(item.date), 'stub-date'));
+    const body = element('div', '', 'ticket-body');
+    const photo = String(item.photo || '').trim();
+    if (photo) {
+      const image = element('img');
+      image.className = 'ticket-photo';
+      image.src = 'photos/' + encodeURIComponent(photo);
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.onerror = () => image.remove();
+      body.append(image);
+    }
+    body.append(element('h4', item.title));
+    if (item.note) body.append(element('p', item.note, 'ticket-note'));
+    appendAdminDelete(body, 'firsts', item.id);
+    card.append(stub, body);
+    return card;
+  }));
 }
 
 function recordDateLabel(value){
@@ -1309,6 +1463,31 @@ preview.addEventListener('click', event => {
   const box = preview.getBoundingClientRect();
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) preview.close();
 });
+/* 大图左右滑动：键盘 ←/→ + 手指/鼠标左右拖动 */
+function previewStep(delta){
+  if (galleryPhotos.length < 2) return;
+  galleryIndex = (galleryIndex + delta + galleryPhotos.length) % galleryPhotos.length;
+  showPreviewPhoto();
+}
+document.addEventListener('keydown', event => {
+  if (!preview.open) return;
+  if (event.key === 'ArrowLeft') { event.preventDefault(); previewStep(-1); }
+  else if (event.key === 'ArrowRight') { event.preventDefault(); previewStep(1); }
+});
+let swipeStart = null;
+preview.addEventListener('pointerdown', event => {
+  if (event.target.closest('button')) return;
+  swipeStart = {x: event.clientX, y: event.clientY, id: event.pointerId};
+});
+preview.addEventListener('pointerup', event => {
+  if (!swipeStart || swipeStart.id !== event.pointerId) { swipeStart = null; return; }
+  const dx = event.clientX - swipeStart.x;
+  const dy = event.clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+  previewStep(dx < 0 ? 1 : -1);
+});
+preview.addEventListener('pointercancel', () => { swipeStart = null; });
 
 /* ───────── 表单 ───────── */
 function bindRecordForm(id, group, build, successMsg){
@@ -1361,6 +1540,201 @@ bindRecordForm('mailForm', 'mail', fields => {
   }
   return {date, time, body};
 }, '信件已封存，等时间到了再打开 ♡');
+
+/* ───────── 我们的第一次：票根 ───────── */
+bindRecordForm('firstForm', 'firsts', fields => {
+  const date = String(fields.get('date') || '').trim();
+  if (!date) { toast('先选一下那天的日期吧'); return null; }
+  return {
+    date,
+    note: String(fields.get('note') || '').trim(),
+    photo: String(fields.get('photo') || '').trim()
+  };
+}, '票根贴好了 ♡');
+
+/* ───────── 下次见面：倒计时 + 两地天气 + 距离 ───────── */
+const CITY_COORDS = {
+  '嘉兴': {lat: 30.746, lon: 120.755},
+  '蚌埠': {lat: 32.916, lon: 117.389},
+  '上海': {lat: 31.230, lon: 121.474},
+  '杭州': {lat: 30.274, lon: 120.155},
+  '南京': {lat: 32.060, lon: 118.797},
+  '合肥': {lat: 31.821, lon: 117.227},
+  '苏州': {lat: 31.299, lon: 120.585},
+  '北京': {lat: 39.904, lon: 116.407},
+  '武汉': {lat: 30.593, lon: 114.305},
+  '成都': {lat: 30.573, lon: 104.067},
+  '广州': {lat: 23.129, lon: 113.264},
+  '深圳': {lat: 22.543, lon: 114.058}
+};
+const GEO_CACHE_KEY = KEY + '-geo-v1';
+function geoCache(){
+  try { return JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || '{}'); } catch (error) { return {}; }
+}
+function saveGeoCache(cache){
+  try { localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(cache)); } catch (error) {}
+}
+async function cityCoords(name){
+  if (CITY_COORDS[name]) return CITY_COORDS[name];
+  const cache = geoCache();
+  if (cache[name]) return cache[name];
+  const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=zh&format=json&name=' + encodeURIComponent(name));
+  if (!res.ok) throw new Error('geocode ' + res.status);
+  const data = await res.json();
+  const hit = data && Array.isArray(data.results) && data.results[0];
+  if (!hit) throw new Error('no geo');
+  const point = {lat: hit.latitude, lon: hit.longitude};
+  cache[name] = point;
+  saveGeoCache(cache);
+  return point;
+}
+function weatherLook(code){
+  const map = {
+    0: ['☀️', '晴'], 1: ['🌤️', '大致晴朗'], 2: ['⛅', '多云'], 3: ['☁️', '阴'],
+    45: ['🌫️', '有雾'], 48: ['🌫️', '雾凇'],
+    51: ['🌦️', '小毛毛雨'], 53: ['🌦️', '毛毛雨'], 55: ['🌧️', '毛毛雨'],
+    56: ['🌧️', '冻毛毛雨'], 57: ['🌧️', '冻毛毛雨'],
+    61: ['🌧️', '小雨'], 63: ['🌧️', '中雨'], 65: ['🌧️', '大雨'],
+    66: ['🌧️', '冻雨'], 67: ['🌧️', '冻雨'],
+    71: ['🌨️', '小雪'], 73: ['🌨️', '中雪'], 75: ['❄️', '大雪'], 77: ['🌨️', '米雪'],
+    80: ['🌦️', '阵雨'], 81: ['🌧️', '阵雨'], 82: ['⛈️', '强阵雨'],
+    85: ['🌨️', '阵雪'], 86: ['❄️', '强阵雪'],
+    95: ['⛈️', '雷阵雨'], 96: ['⛈️', '雷阵雨伴冰雹'], 99: ['⛈️', '雷暴冰雹']
+  };
+  return map[code] || ['🌡️', '天气'];
+}
+function haversineKm(a, b){
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+let weatherState = {key: '', at: 0, busy: false};
+
+async function loadMeetWeather(force){
+  const meta = records.meta || {};
+  const cityA = meta.cityA || '嘉兴';
+  const cityB = meta.cityB || '蚌埠';
+  const key = cityA + '|' + cityB;
+  if (!force && weatherState.key === key && Date.now() - weatherState.at < 10 * 60 * 1000) return;
+  if (weatherState.busy) return;
+  weatherState = {key, at: Date.now(), busy: true};
+  const paint = (slot, text, temp) => {
+    $('cityCond' + slot).textContent = text;
+    $('cityTemp' + slot).textContent = temp;
+  };
+  paint('A', '天气加载中…', '—');
+  paint('B', '天气加载中…', '—');
+  const [a, b] = await Promise.all([cityCoords(cityA).catch(() => null), cityCoords(cityB).catch(() => null)]);
+  if (a && b) {
+    const km = haversineKm(a, b);
+    $('meetDistance').replaceChildren(element('span', '两座城相距 '), element('b', km >= 100 ? Math.round(km).toLocaleString('zh-CN') : km.toFixed(1)), element('span', ' 公里'));
+  } else {
+    $('meetDistance').textContent = '距离暂时算不出来';
+  }
+  await Promise.all([[cityA, a, 'A'], [cityB, b, 'B']].map(async ([city, point, slot]) => {
+    if (!point) { paint(slot, '天气暂时查不到', '—'); return; }
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + point.lat + '&longitude=' + point.lon +
+        '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FShanghai&forecast_days=1';
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('weather ' + res.status);
+      const data = await res.json();
+      const [icon, label] = weatherLook(data.current ? data.current.weather_code : -1);
+      const max = data.daily && data.daily.temperature_2m_max ? Math.round(data.daily.temperature_2m_max[0]) : null;
+      const min = data.daily && data.daily.temperature_2m_min ? Math.round(data.daily.temperature_2m_min[0]) : null;
+      const cond = icon + ' ' + label + (max === null ? '' : ' · ' + min + '~' + max + '°');
+      paint(slot, cond, Math.round(data.current.temperature_2m) + '°');
+    } catch (error) {
+      paint(slot, '天气暂时查不到', '—');
+    }
+  }));
+  weatherState.busy = false;
+}
+
+function meetTargetDate(){
+  const next = (records.meta || {}).nextMeet;
+  if (!next) return null;
+  const date = recordDate(next);
+  return isNaN(+date) ? null : date;
+}
+function buildMeetDigits(){
+  const box = $('meetDigits');
+  if (box.children.length) return;
+  for (const [id, label] of [['meetDays', '天'], ['meetHours', '时'], ['meetMins', '分'], ['meetSecs', '秒']]) {
+    const unit = element('div', '', 'meet-unit');
+    const num = element('b', '0');
+    num.id = id;
+    unit.append(num, element('span', label));
+    box.append(unit);
+  }
+}
+function renderMeetTimer(){
+  buildMeetDigits();
+  const target = meetTargetDate();
+  const digits = $('meetDigits');
+  if (!target) {
+    digits.hidden = true;
+    $('meetDate').textContent = '';
+    $('meetHint').textContent = '管理员还没设置下次见面的日子，先去填一下吧 ♡';
+    return;
+  }
+  digits.hidden = false;
+  const now = new Date();
+  let left = Math.floor((target - now) / 1000);
+  if (left > 0) {
+    $('meetDays').textContent = Math.floor(left / 86400);
+    $('meetHours').textContent = Math.floor(left / 3600) % 24;
+    $('meetMins').textContent = Math.floor(left / 60) % 60;
+    $('meetSecs').textContent = left % 60;
+    $('meetDate').textContent = DATE_LABEL.format(target) + ' · 星期' + '日一二三四五六'[target.getDay()];
+    $('meetHint').textContent = '再过 ' + Math.ceil(left / 86400) + ' 天，就能见到你啦 ♡';
+    return;
+  }
+  digits.hidden = true;
+  $('meetDate').textContent = DATE_LABEL.format(target);
+  const days = Math.floor((now - target) / 86400000);
+  $('meetHint').textContent = days === 0 ? '就是今天，见面快乐 ♡' : '已经见过面了，距离那天过了 ' + days + ' 天，期待下一次 ♡';
+}
+function renderMeet(){
+  const meta = records.meta || {};
+  $('cityNameA').textContent = meta.cityA || '嘉兴';
+  $('cityNameB').textContent = meta.cityB || '蚌埠';
+  $('meetAdmin').classList.toggle('hidden', !adminMode);
+  const form = $('meetForm');
+  if (!form.dataset.dirty) {
+    form.date.value = meta.nextMeet || '';
+    form.cityA.value = meta.cityA || '嘉兴';
+    form.cityB.value = meta.cityB || '蚌埠';
+  }
+  renderMeetTimer();
+}
+$('meetForm').onsubmit = async event => {
+  event.preventDefault();
+  if (!adminMode) return;
+  const fields = new FormData(event.currentTarget);
+  const meta = {
+    nextMeet: String(fields.get('date') || '').trim(),
+    cityA: String(fields.get('cityA') || '').trim() || '嘉兴',
+    cityB: String(fields.get('cityB') || '').trim() || '蚌埠'
+  };
+  try {
+    await commit({...records, meta}, '见面日期和城市已更新 ♡');
+    renderMeet();
+    loadMeetWeather(true);
+  } catch (error) {
+    toast('保存失败了，等一会儿再试一次');
+  }
+};
+
+/* ───────── 四季配色：按月份自动切换 ───────── */
+function seasonOf(date){
+  const month = date.getMonth();
+  if (month >= 2 && month <= 4) return 'spring';
+  if (month >= 5 && month <= 7) return 'summer';
+  if (month >= 8 && month <= 10) return 'autumn';
+  return 'winter';
+}
 
 /* ───────── 雪花装饰 ───────── */
 for (let i = 0; i < 26; i++) {
@@ -1634,17 +2008,19 @@ async function refreshFromCloud(force){
 }
 if (PANTRY_ID || CLOUD_URL || supaOn()) setInterval(refreshFromCloud, 60000);
 /* 打开表单准备写之前，先悄悄拉一次最新，减少两个人同时写互相覆盖的可能 */
-['anniversaryForm', 'wishForm', 'diaryForm', 'mailForm'].forEach(id => {
+['anniversaryForm', 'wishForm', 'diaryForm', 'mailForm', 'firstForm', 'meetForm'].forEach(id => {
   const form = $(id);
   if (!form) return;
   form.addEventListener('input', () => { form.dataset.dirty = '1'; });
   form.addEventListener('reset', () => { delete form.dataset.dirty; });
-  form.addEventListener('focusin', () => { if (!form.dataset.dirty) refreshFromCloud(true); });
+  form.addEventListener('focusin', () => { if (!form.dataset.dirty && id !== 'meetForm') refreshFromCloud(true); });
 });
 
+applySeason();
 initStorage().then(() => {
   renderAllLists();
   deferPhotos();
+  loadMeetWeather();
   if (!$('site').classList.contains('hidden')) renderClock();
 });
 setInterval(() => {
