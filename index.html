@@ -326,6 +326,11 @@ body.night .admin-delete{background:rgba(255,255,255,.08);border-color:rgba(230,
 .meet-admin input{width:100%;padding:10px 12px;border:1px solid #f2cadb;border-radius:12px;background:#fff;color:var(--ink);font-size:14px}
 @media(max-width:700px){.meet-card{grid-template-columns:1fr;gap:16px}}
 /* ───────── 我们的第一次：票根墙 ───────── */
+.photo-input{padding:8px 10px;background:#fff;font-size:13px;cursor:pointer}
+.photo-input::file-selector-button{margin-right:10px;padding:7px 14px;border:0;border-radius:999px;background:linear-gradient(110deg,var(--primary1),var(--primary2));color:#fff;font-size:12.5px;cursor:pointer}
+.photo-pick-preview{margin:-2px 0 8px}
+.photo-pick-preview img{max-height:130px;max-width:100%;border-radius:8px;border:2px solid #fff;box-shadow:0 4px 14px #b78fa033;object-fit:cover}
+body.night .photo-pick-preview img{border-color:rgba(255,255,255,.18)}
 .ticket-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:20px 18px;margin-top:22px;padding:4px 2px}
 .ticket{position:relative;display:flex;min-height:112px;background:#fffaf2;border:1px solid #e8d3b6;border-radius:9px;box-shadow:2px 6px 15px #7a5a4a26;transform:rotate(-1.2deg);overflow:hidden;isolation:isolate}
 .ticket:nth-child(3n+2){transform:rotate(1.3deg);background:#fff7fb;border-color:#edc8db}
@@ -457,7 +462,8 @@ body.night .stub-label,body.night .stub-date{color:#c9b6dc}
     <label>第一次做了什么<input class="field" name="title" required maxlength="80" placeholder="例如第一次一起看电影"></label>
     <label>那天的日期<input class="field" name="date" type="date" required></label>
     <label class="full-field">那天想说的话<textarea class="field" name="note" maxlength="180" rows="2" placeholder="例如：你哭得比电影还凶，我偷偷笑了好久"></textarea></label>
-    <label>票根照片（可选）<input class="field" name="photo" maxlength="80" placeholder="photos 文件夹里的文件名，如 ticket01.jpg"></label>
+    <label class="full-field">那天的照片（可选，从相册选一张）<input class="field photo-input" id="firstPhoto" name="photoFile" type="file" accept="image/*"></label>
+    <div class="photo-pick-preview hidden" id="firstPhotoPreview"></div>
     <button class="primary" type="submit">贴上一张票根</button>
   </form>
   <div class="ticket-wall" id="firstWall"></div>
@@ -1145,7 +1151,7 @@ function renderFirsts(){
     if (photo) {
       const image = element('img');
       image.className = 'ticket-photo';
-      image.src = 'photos/' + encodeURIComponent(photo);
+      image.src = /^(api\/|https?:|data:)/.test(photo) ? photo : 'photos/' + encodeURIComponent(photo);
       image.alt = '';
       image.loading = 'lazy';
       image.decoding = 'async';
@@ -1543,16 +1549,88 @@ bindRecordForm('mailForm', 'mail', fields => {
   return {date, time, body};
 }, '信件已封存，等时间到了再打开 ♡');
 
-/* ───────── 我们的第一次：票根 ───────── */
-bindRecordForm('firstForm', 'firsts', fields => {
+/* ───────── 我们的第一次：票根（照片从相册选，谁都可以贴） ───────── */
+const FIRST_PHOTO_API = 'api/first-photo';
+let firstPhotoData = '';
+
+function shrinkImage(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const max = 1000;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.75));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };
+    img.src = url;
+  });
+}
+async function uploadFirstPhoto(dataUrl){
+  const id = newId();
+  const res = await fetch(FIRST_PHOTO_API, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({id, data: dataUrl})
+  });
+  if (!res.ok) throw new Error('photo upload ' + res.status);
+  return id;
+}
+$('firstPhoto').addEventListener('change', async event => {
+  const file = event.target.files && event.target.files[0];
+  const preview = $('firstPhotoPreview');
+  firstPhotoData = '';
+  preview.replaceChildren();
+  preview.classList.add('hidden');
+  if (!file) return;
+  if (file.size > 15 * 1024 * 1024) {
+    toast('这张照片太大了，换一张小一点的吧');
+    event.target.value = '';
+    return;
+  }
+  try {
+    firstPhotoData = await shrinkImage(file);
+    const thumb = element('img');
+    thumb.src = firstPhotoData;
+    thumb.alt = '票根照片预览';
+    preview.append(thumb);
+    preview.classList.remove('hidden');
+  } catch (error) {
+    firstPhotoData = '';
+    toast('这张照片读不出来，换一张试试');
+    event.target.value = '';
+  }
+});
+$('firstForm').onsubmit = async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const fields = new FormData(form);
+  const title = String(fields.get('title') || '').trim();
   const date = String(fields.get('date') || '').trim();
-  if (!date) { toast('先选一下那天的日期吧'); return null; }
-  return {
-    date,
-    note: String(fields.get('note') || '').trim(),
-    photo: String(fields.get('photo') || '').trim()
-  };
-}, '票根贴好了 ♡');
+  const note = String(fields.get('note') || '').trim();
+  if (!title) { toast('先写下第一次做了什么'); return; }
+  if (!date) { toast('先选一下那天的日期吧'); return; }
+  let photo = '';
+  if (firstPhotoData) {
+    try {
+      photo = FIRST_PHOTO_API + '?id=' + await uploadFirstPhoto(firstPhotoData);
+    } catch (error) {
+      toast('照片没传上去，票根先存下来，等下再补一张 ♡');
+    }
+  }
+  const item = {id: newId(), title, date, note, photo, at: new Date().toISOString()};
+  if (await addRecord('firsts', item, '票根贴好了 ♡')) {
+    form.reset();
+    firstPhotoData = '';
+    $('firstPhotoPreview').replaceChildren();
+    $('firstPhotoPreview').classList.add('hidden');
+  }
+};
 
 /* ───────── 下次见面：倒计时 + 两地天气 + 距离 ───────── */
 const CITY_COORDS = {
