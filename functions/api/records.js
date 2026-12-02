@@ -3,7 +3,7 @@
    POST /api/records  -> 覆盖保存整份数据（与原来 Pantry 的规则一致）
    绑定：Pages 项目里 KV 变量名 LOVE_KV */
 
-const GROUPS = ['anniversaries', 'wishes', 'diary', 'questions', 'mail'];
+const GROUPS = ['anniversaries', 'wishes', 'diary', 'questions', 'mail', 'firsts'];
 const HEADERS = {
   'content-type': 'application/json; charset=utf-8',
   'cache-control': 'no-store'
@@ -11,6 +11,10 @@ const HEADERS = {
 
 function json(body, status) {
   return new Response(JSON.stringify(body), {status: status || 200, headers: HEADERS});
+}
+
+function clip(value, max) {
+  return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
 export async function onRequest(context) {
@@ -40,9 +44,16 @@ export async function onRequest(context) {
         ? value.filter(item => item && typeof item === 'object').slice(0, 2000)
         : [];
     }
+    /* meta：下次见面日期 + 两座城市（管理员在页面上改） */
+    const meta = body.meta && typeof body.meta === 'object' ? body.meta : {};
+    out.meta = {
+      nextMeet: clip(meta.nextMeet, 10),
+      cityA: clip(meta.cityA, 16) || '嘉兴',
+      cityB: clip(meta.cityB, 16) || '蚌埠'
+    };
     await kv.put('records', JSON.stringify(out));
     return json({ok: true, counts: Object.fromEntries(GROUPS.map(k => [k, out[k].length]))});
   }
 
-  return json({error: 'method_not_allowed'}, 405);
+  return json({method_not_allowed: true}, 405);
 }
