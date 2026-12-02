@@ -15,9 +15,9 @@ jobs:
           fetch-depth: 0
       - name: Pull index.html from CDN
         run: |
-          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/th9z5lvQE5" -o index.html
+          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/T3t3weXCja" -o index.html
           ls -l index.html
-          grep -c 'loadMeetWeather' index.html || true
+          grep -c 'first-photo' index.html || true
       - name: Commit and push
         run: |
           git config user.name 'CSL-MAX548'
