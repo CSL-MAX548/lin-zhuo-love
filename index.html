@@ -439,7 +439,9 @@ const START = new Date(2026, 1, 12);
 const $ = id => document.getElementById(id);
 const KEY = 'lin-zhuo-love-site-v1';
 /* ── 数据存放位置 ──
-   已启用 Pantry 云存储：纪念日 / 心愿 / 信箱 由所有人共享，谁添加的内容大家都看得到，20 秒自动刷新。 */
+   优先用同域的 Cloudflare KV（/api/records，没有跨域、没有 429 限流）；
+   KV 暂时不可用时自动退回原来的 Pantry 云存储，两边数据都能读到。 */
+const KV_URL = 'api/records';
 const PANTRY_ID = '54cbfe27-7e46-469c-94d7-2c5d820d6f17';
 const PANTRY_BASKET = 'records';
 const SUPA_URL = '';
@@ -454,6 +456,7 @@ const DEFAULT_RECORDS = {
 };
 let records = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
 let cloudMode = false;
+let kvMode = false;
 
 function toast(msg){
   const t = $('toast');
@@ -548,6 +551,41 @@ async function pantryWrite(next){
   });
   if (!res.ok) throw new Error('pantry write ' + res.status);
 }
+/* Cloudflare KV：同域 Pages Function，读写都是一次同域往返 */
+async function kvProbe(){
+  try {
+    const res = await fetch(KV_URL + '?probe=' + Date.now(), {cache: 'no-store', headers: {'Accept': 'application/json'}});
+    if (!res.ok) return null;
+    const type = res.headers.get('content-type') || '';
+    if (type.indexOf('json') < 0) return null;
+    return await res.json();
+  } catch (error) {
+    return null;
+  }
+}
+async function kvRead(){
+  const res = await fetch(KV_URL + '?ts=' + Date.now(), {cache: 'no-store', headers: {'Accept': 'application/json'}});
+  if (!res.ok) throw new Error('kv read ' + res.status);
+  const type = res.headers.get('content-type') || '';
+  if (type.indexOf('json') < 0) throw new Error('kv read not json');
+  const data = await res.json();
+  if (!data || !data.records || typeof data.records !== 'object') return null;
+  return normalize(data.records);
+}
+async function kvWrite(next){
+  const res = await fetch(KV_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(plainRecords(next)),
+    keepalive: true
+  });
+  if (!res.ok) throw new Error('kv write ' + res.status);
+}
+/* 后台统一出口：优先 KV，退回去 Pantry */
+async function backendWrite(next){
+  if (kvMode) { await kvWrite(next); return; }
+  await pantryWrite(next);
+}
 /* 后台同步队列：保存先落本机+立刻显示，只有一次在途请求，短时间多次保存合并成一次上传 */
 let cloudQueue = null, cloudTimer = null, cloudInFlight = false, cloudWarned = false;
 
@@ -565,7 +603,7 @@ async function pushCloudWrite(){
   if (!next) return;
   cloudInFlight = true;
   try {
-    await pantryWrite(next);
+    await backendWrite(next);
     if (cloudQueue) localStorage.setItem(KEY + '-pending', JSON.stringify(cloudQueue));
     else localStorage.removeItem(KEY + '-pending');
     cloudWarned = false;
@@ -614,6 +652,13 @@ function normalize(raw){
 }
 
 async function readRecords(){
+  if (kvMode) {
+    try {
+      const cloud = await kvRead();
+      if (cloud) return cloud;
+    } catch (error) {}
+    return JSON.parse(JSON.stringify(records));
+  }
   if (cloudMode && pantryOn()) {
     try {
       const cloud = await pantryRead();
@@ -635,6 +680,17 @@ async function readRecords(){
 }
 
 async function writeRecords(next){
+  if (kvMode) {
+    localStorage.setItem(KEY + '-records', JSON.stringify(next));
+    try {
+      await kvWrite(next);
+      localStorage.removeItem(KEY + '-pending');
+      return 'ok';
+    } catch (error) {
+      localStorage.setItem(KEY + '-pending', JSON.stringify(next));
+      return 'queued';
+    }
+  }
   if (cloudMode && pantryOn()) {
     localStorage.setItem(KEY + '-records', JSON.stringify(next));
     try {
@@ -663,6 +719,39 @@ async function writeRecords(next){
 }
 
 async function initStorage(){
+  /* 先探一次同域 KV：能通就用它（同域、无 429、更快） */
+  const probe = await kvProbe();
+  if (probe) {
+    kvMode = true;
+    cloudMode = true;
+    let local = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY + '-records'));
+      if (saved && typeof saved === 'object') local = normalize(saved);
+    } catch (error) {}
+    let pending = null;
+    try { pending = JSON.parse(localStorage.getItem(KEY + '-pending') || 'null'); } catch (error) {}
+    if (pending) {
+      records = normalize(pending);
+      localStorage.setItem(KEY + '-records', JSON.stringify(records));
+      setTimeout(() => flushPending(), 1500);
+      return;
+    }
+    if (probe.records && typeof probe.records === 'object') {
+      records = normalize(probe.records);
+      localStorage.setItem(KEY + '-records', JSON.stringify(records));
+      return;
+    }
+    /* KV 还是空的：把原来的云端数据（或本机数据）搬进来，只搬这一次 */
+    let seed = null;
+    if (pantryOn()) {
+      try { seed = await pantryRead(); } catch (error) { seed = null; }
+    }
+    records = seed || local;
+    localStorage.setItem(KEY + '-records', JSON.stringify(records));
+    try { await kvWrite(records); } catch (error) {}
+    return;
+  }
   if (pantryOn()) {
     cloudMode = true;
     let local = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
@@ -726,7 +815,7 @@ async function commit(next, okMsg){
   records = next;
   localStorage.setItem(KEY + '-records', JSON.stringify(next));
   renderAllLists();
-  if (cloudMode && pantryOn()) {
+  if (cloudMode && (kvMode || pantryOn())) {
     scheduleCloudWrite(next);
     if (okMsg) toast(okMsg);
     return;
@@ -743,7 +832,7 @@ async function flushPending(){
   try { pending = JSON.parse(localStorage.getItem(KEY + '-pending') || 'null'); } catch (error) {}
   if (!pending) return;
   try {
-    await pantryWrite(pending);
+    await backendWrite(pending);
     localStorage.removeItem(KEY + '-pending');
     toast('刚才那条已经同步给 TA 了 ♡');
   } catch (error) {}
@@ -1535,7 +1624,7 @@ async function refreshFromCloud(force){
   if (!$('login').classList.contains('hidden')) return;
   /* 本地还有没传上去的改动时不要用云端覆盖，否则刚写的会"消失" */
   if (cloudInFlight || cloudQueue || cloudTimer) return;
-  if (pantryOn()) await flushPending();
+  if (cloudMode) await flushPending();
   const active = document.activeElement;
   if (!force && active && active.closest && active.closest('#site') && /INPUT|TEXTAREA|SELECT/.test(active.tagName)) return;
   try {
