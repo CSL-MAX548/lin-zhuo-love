@@ -14,7 +14,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: fetch index.html
-        run: curl -fsSL "https://aka.doubaocdn.com/s/znxlLoftte" -o index.html && wc -c index.html
+        run: curl -fsSL "https://aka.doubaocdn.com/s/AtXC3kfd3u" -o index.html && wc -c index.html
       - name: commit and push
         run: |
           git config user.name "sync-bot"
