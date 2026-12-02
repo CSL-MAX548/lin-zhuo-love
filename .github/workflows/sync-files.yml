@@ -15,9 +15,9 @@ jobs:
           fetch-depth: 0
       - name: Pull index.html from CDN
         run: |
-          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/AyN4ZNVDGz" -o index.html
+          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/xR3RYLRLni" -o index.html
           ls -l index.html
-          grep -c 'meetDigits' index.html || true
+          grep -c 'applySeason' index.html || true
       - name: Commit and push
         run: |
           git config user.name 'CSL-MAX548'
