@@ -1008,6 +1008,7 @@ function renderClock(){
   $('months').textContent = Math.max(0, parts.y * 12 + parts.m);
   $('hours').textContent = Math.max(0, Math.floor((now - START) / 3600000)).toLocaleString('zh-CN');
   renderMeetTimer();
+  if (Date.now() - weatherState.at > 10 * 60 * 1000) loadMeetWeather();
   updateAnniversaryTimers(now);
   if (!horoscopePanel.hidden) renderHoroscope(now);
   if (+now >= nextMailUnlock) renderMail();
