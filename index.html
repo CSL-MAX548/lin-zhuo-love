@@ -305,6 +305,7 @@ body.night .admin-delete{background:rgba(255,255,255,.08);border-color:rgba(230,
 .meet-count{text-align:center}
 .meet-count .kicker{font:11px Georgia,serif;letter-spacing:.32em;color:var(--muted);text-transform:uppercase}
 .meet-count .digits{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+.meet-count .digits[hidden]{display:none}
 .meet-unit{min-width:62px}
 .meet-unit b{display:block;font:400 clamp(30px,6vw,44px) Georgia,serif;color:var(--accent);line-height:1.05}
 .meet-unit span{font-size:11px;color:var(--muted);letter-spacing:.16em}
@@ -385,7 +386,7 @@ body.night .stub-label,body.night .stub-date{color:#c9b6dc}
   </div>
 </div>
 <div id="site" class="hidden">
-<div class="site-header"><header><div class="brand">♡ LIN · ZHUO</div><nav class="nav" aria-label="页面导航"><a href="#days">恋爱计时</a><a href="#anniversaries">纪念日</a><a href="#moments">回忆</a><a href="#wishes">心愿</a><a href="#diary">日记</a><a href="#mailbox">信箱</a><a href="#letter">情书</a><a href="#music">音乐</a></nav></header></div>
+<div class="site-header"><header><div class="brand">♡ LIN · ZHUO</div><nav class="nav" aria-label="页面导航"><a href="#days">恋爱计时</a><a href="#meet">见面</a><a href="#anniversaries">纪念日</a><a href="#moments">回忆</a><a href="#firsts">第一次</a><a href="#wishes">心愿</a><a href="#diary">日记</a><a href="#mailbox">信箱</a><a href="#letter">情书</a><a href="#music">音乐</a></nav></header></div>
 <main>
 <section class="hero"><div class="hero-content"><div class="eyebrow">A LOVE STORY WRITTEN BY TWO</div><h1>林 · 卓</h1><div class="sub">从 2026.02.12 开始，故事一直继续</div><div class="since">♡ 一眼心动 · 一生浪漫 ♡</div></div></section>
 <div class="section-title" id="days"><h2>Every Day With You</h2><p>把每一个相伴的瞬间，都变成温柔的回忆</p></div>
@@ -1734,6 +1735,10 @@ function seasonOf(date){
   if (month >= 5 && month <= 7) return 'summer';
   if (month >= 8 && month <= 10) return 'autumn';
   return 'winter';
+}
+function applySeason(){
+  const season = seasonOf(new Date());
+  if (document.body.dataset.season !== season) document.body.dataset.season = season;
 }
 
 /* ───────── 雪花装饰 ───────── */
