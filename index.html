@@ -391,6 +391,18 @@ body.night .ticket-stub{background:rgba(255,255,255,.05);border-right-color:rgba
 body.night .ticket-body h4{color:#ffe0c4}
 body.night .ticket:nth-child(3n+2) .ticket-body h4{color:#ffd4e6}
 body.night .ticket:nth-child(3n+3) .ticket-body h4{color:#cfe3ff}
+.visits-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.visits-count{font-size:12.5px;color:var(--muted);letter-spacing:.06em}
+.visits-actions{display:flex;gap:8px}
+.visits-list{display:grid;gap:8px;max-height:420px;overflow:auto;padding-right:2px}
+.visit-row{display:grid;grid-template-columns:148px 150px minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 12px;border:1px solid #f4dbe6;border-radius:12px;background:#fffafd;font-size:12.5px}
+.visit-time{font-family:Georgia,"Songti SC",serif;color:#8a5f74;letter-spacing:.03em}
+.visit-ip{color:#8a5f74;word-break:break-all}
+.visit-meta{color:var(--muted);line-height:1.6;min-width:0}
+.visit-empty{font-size:13px;color:var(--muted);padding:6px 2px;margin:0}
+@media(max-width:700px){.visit-row{grid-template-columns:1fr;gap:3px}.visits-list{max-height:360px}}
+body.night .visit-row{background:rgba(255,255,255,.05);border-color:rgba(190,180,255,.2)}
+body.night .visit-time,body.night .visit-ip{color:#f0c6dd}
 body.night .ticket-note{color:#cfc4dd}
 body.night .stub-label,body.night .stub-date{color:#c9b6dc}
 /* ───────── 美食墙：10 × 10 共 100 格 ───────── */
@@ -592,6 +604,17 @@ body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(
 永远爱你 ♡</div></section>
 <div class="section-title" id="music"><h2>Our Little Melody</h2><p>让喜欢的旋律，陪伴你们的日常</p></div>
 <section class="panel"><div class="music-row"><div class="disc" id="disc"></div><div class="music-meta"><b id="musicName">陈奕迅 - 陪你度过漫长岁月</b><span id="musicStatus" role="status">点击播放背景音乐</span></div><button class="primary" id="playMusic">播放背景音乐</button></div><audio id="audio" loop preload="metadata"></audio></section>
+<div class="section-title hidden" id="visitsTitle"><h2>访问记录</h2><p>只有管理员能看到 · 记录来访 IP 与时间</p></div>
+<section class="panel hidden" id="visitsPanel">
+  <div class="visits-head">
+    <span class="visits-count" id="visitsCount">共 0 条</span>
+    <span class="visits-actions">
+      <button type="button" class="soft-btn" id="visitsReload">刷新</button>
+      <button type="button" class="soft-btn" id="visitsClear">清空记录</button>
+    </span>
+  </div>
+  <div class="visits-list" id="visitsList" aria-live="polite"></div>
+</section>
 <div class="footer">Made with ♡ for Lin & Zhuo · FOREVER AND ALWAYS</div>
 </main>
 </div>
@@ -1488,12 +1511,20 @@ function setAdminMode(on){
   adminMode = on;
   try {
     if (on) sessionStorage.setItem(KEY + '-admin', '1');
-    else sessionStorage.removeItem(KEY + '-admin');
+    else {
+      sessionStorage.removeItem(KEY + '-admin');
+      sessionStorage.removeItem(KEY + '-admin-pass');
+    }
   } catch (error) {}
   $('adminToggle').classList.toggle('active', on);
   $('adminToggle').title = on ? '退出管理模式' : '管理入口';
+  const visitsTitle = $('visitsTitle');
+  const visitsPanel = $('visitsPanel');
+  if (visitsTitle) visitsTitle.classList.toggle('hidden', !on);
+  if (visitsPanel) visitsPanel.classList.toggle('hidden', !on);
+  if (on && typeof loadVisits === 'function') loadVisits();
   renderAllLists();
-  toast(on ? '管理模式已开启，点记录上的「删除」即可' : '已退出管理模式');
+  toast(on ? '管理模式已开启，可以看访问记录、删记录了' : '已退出管理模式');
 }
 $('adminToggle').onclick = () => {
   if (adminMode) { setAdminMode(false); return; }
@@ -1506,8 +1537,10 @@ $('adminDialog').addEventListener('close', async () => {
   const value = $('adminPass').value || '';
   let matched = false;
   try { matched = (await sha256(value)) === ADMIN_HASH; } catch (error) { matched = false; }
-  if (matched) setAdminMode(true);
-  else toast('密码不对，再试一次');
+  if (matched) {
+    try { sessionStorage.setItem(KEY + '-admin-pass', value); } catch (error) {}
+    setAdminMode(true);
+  } else toast('密码不对，再试一次');
 });
 $('adminPass').addEventListener('keydown', event => {
   if (event.key !== 'Enter') return;
@@ -1515,6 +1548,104 @@ $('adminPass').addEventListener('keydown', event => {
   $('adminDialog').close('ok');
 });
 $('adminToggle').classList.toggle('active', adminMode);
+
+/* ───────── 访问记录：谁在什么时候打开了页面（只有管理员能看） ───────── */
+const VISIT_API = 'api/visits';
+const VISIT_TIME = new Intl.DateTimeFormat('zh-CN', {timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false});
+function visitDevice(ua){
+  const text = String(ua || '');
+  let system = '电脑';
+  if (/iPhone|iPad|iPod/i.test(text)) system = 'iPhone';
+  else if (/Android/i.test(text)) system = '安卓';
+  else if (/Windows/i.test(text)) system = 'Windows';
+  else if (/Macintosh/i.test(text)) system = 'Mac';
+  else if (/Linux/i.test(text)) system = 'Linux';
+  let browser = '';
+  if (/Edg\//.test(text)) browser = 'Edge';
+  else if (/Chrome\//.test(text) && !/Chromium/.test(text)) browser = 'Chrome';
+  else if (/Safari\//.test(text) && !/Chrome/.test(text)) browser = 'Safari';
+  else if (/Firefox\//.test(text)) browser = 'Firefox';
+  return [system, browser].filter(Boolean).join(' · ');
+}
+function visitRegion(entry){
+  const parts = [entry && entry.country, entry && entry.city].filter(Boolean);
+  return parts.length ? parts.join(' ') : '';
+}
+async function logVisit(){
+  try {
+    await fetch(VISIT_API, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({
+        op: 'log',
+        path: (location.pathname + location.search).slice(0, 120),
+        screen: window.innerWidth + 'x' + window.innerHeight,
+        tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 40)
+      })
+    });
+  } catch (error) {}
+}
+async function loadVisits(){
+  const list = $('visitsList');
+  const count = $('visitsCount');
+  if (!list) return;
+  let pass = '';
+  try { pass = sessionStorage.getItem(KEY + '-admin-pass') || ''; } catch (error) { pass = ''; }
+  if (!pass) {
+    list.replaceChildren(element('p', '重新输一次管理密码，或者退出管理再进来，就能看到访问记录', 'visit-empty'));
+    return;
+  }
+  list.replaceChildren(element('p', '正在读取…', 'visit-empty'));
+  try {
+    const res = await fetch(VISIT_API, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: {'content-type': 'application/json'},
+      body: JSON.stringify({op: 'list', pass})
+    });
+    if (!res.ok) throw new Error('status ' + res.status);
+    const data = await res.json();
+    const visits = Array.isArray(data.visits) ? data.visits : [];
+    if (count) count.textContent = '共 ' + visits.length + ' 条 · 北京时间';
+    if (!visits.length) {
+      list.replaceChildren(element('p', '还没有访问记录', 'visit-empty'));
+      return;
+    }
+    list.replaceChildren(...visits.map(entry => {
+      const row = element('div', '', 'visit-row');
+      const when = element('span', '—', 'visit-time');
+      const date = new Date(entry.t);
+      if (!isNaN(+date)) when.textContent = VISIT_TIME.format(date);
+      const ip = element('span', entry.ip || '未知', 'visit-ip');
+      const meta = element('span', [visitRegion(entry), visitDevice(entry.ua), entry.screen, entry.tz].filter(Boolean).join(' · '), 'visit-meta');
+      row.append(when, ip, meta);
+      return row;
+    }));
+  } catch (error) {
+    list.replaceChildren(element('p', '读取失败了，等一下再点刷新', 'visit-empty'));
+  }
+}
+if ($('visitsReload')) $('visitsReload').onclick = () => loadVisits();
+if ($('visitsClear')) $('visitsClear').onclick = async () => {
+  if (!await askConfirm('确认清空全部访问记录吗？清掉就找不回来了。')) return;
+  let pass = '';
+  try { pass = sessionStorage.getItem(KEY + '-admin-pass') || ''; } catch (error) { pass = ''; }
+  try {
+    const res = await fetch(VISIT_API, {method: 'POST', cache: 'no-store', headers: {'content-type': 'application/json'}, body: JSON.stringify({op: 'clear', pass})});
+    if (!res.ok) throw new Error('status ' + res.status);
+    toast('访问记录已清空');
+    loadVisits();
+  } catch (error) {
+    toast('清空失败，等一下再试');
+  }
+};
+if (adminMode) {
+  if ($('visitsTitle')) $('visitsTitle').classList.remove('hidden');
+  if ($('visitsPanel')) $('visitsPanel').classList.remove('hidden');
+  loadVisits();
+}
+logVisit();
 
 /* ───────── 照片墙：读取 photos/manifest.json（本地同站文件，秒开、无请求限额） ───────── */
 const PHOTO_MANIFEST = 'photos/manifest.json';
