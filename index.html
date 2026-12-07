@@ -151,10 +151,11 @@ body{overflow-x:clip}
 .site-header .nav a{display:grid;place-items:center;min-height:44px;padding:5px 9px}
 .site-header .nav a:focus-visible{outline:2px solid var(--deep);outline-offset:-2px}
 @media(max-width:900px){
-  .site-header header{display:block;padding:0 14px 6px}
-  .site-header .brand{display:flex;align-items:center;min-height:54px;padding-right:145px}
-  .site-header .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;text-align:center}
-  .site-header .nav a{padding-inline:2px}
+  .site-header header{display:block;padding:0 0 4px}
+  .site-header .brand{display:flex;align-items:center;min-height:52px;padding:0 14px;padding-right:145px}
+  .site-header .nav{display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;overflow-y:hidden;text-align:center;padding:0 8px 2px;scrollbar-width:none;-ms-overflow-style:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+  .site-header .nav::-webkit-scrollbar{display:none}
+  .site-header .nav a{padding-inline:10px;flex:0 0 auto;scroll-snap-align:center;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .memory-sky::before {
@@ -342,6 +343,15 @@ body.night .admin-delete{background:rgba(255,255,255,.08);border-color:rgba(230,
 .photo-pick-preview img{max-height:130px;max-width:100%;border-radius:8px;border:2px solid #fff;box-shadow:0 4px 14px #b78fa033;object-fit:cover}
 body.night .photo-pick-preview img{border-color:rgba(255,255,255,.18)}
 .ticket-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:20px 18px;margin-top:22px;padding:4px 2px}
+.ticket-wall.single{grid-template-columns:1fr;max-width:560px;margin-left:auto;margin-right:auto}
+.ticket-pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px}
+.ticket-arrow{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #f0cad9;background:#fff;color:#c9779c;font:400 20px/1 Georgia,serif;cursor:pointer;display:grid;place-items:center;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.ticket-arrow:hover:not(:disabled){background:#fff2f8;border-color:#e7a8c4;transform:translateY(-1px)}
+.ticket-arrow:disabled{opacity:.32;cursor:not-allowed}
+.ticket-page{font:13px/1 Georgia,serif;letter-spacing:.16em;color:var(--muted);min-width:56px;text-align:center}
+body.night .ticket-arrow{background:rgba(255,255,255,.08);border-color:rgba(240,190,215,.35);color:#f2b8d6}
+body.night .ticket-arrow:hover:not(:disabled){background:rgba(255,255,255,.16)}
+body.night .ticket-page{color:#a79ec6}
 .ticket{position:relative;display:flex;min-height:112px;background:#fffaf2;border:1px solid #e8d3b6;border-radius:9px;box-shadow:2px 6px 15px #7a5a4a26;transform:rotate(-1.2deg);overflow:hidden;isolation:isolate}
 .ticket:nth-child(3n+2){transform:rotate(1.3deg);background:#fff7fb;border-color:#edc8db}
 .ticket:nth-child(3n+3){transform:rotate(-.3deg);background:#f7fbff;border-color:#c9dcec}
@@ -515,6 +525,11 @@ body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(
     <button class="primary" type="submit">贴上一张票根</button>
   </form>
   <div class="ticket-wall" id="firstWall"></div>
+  <div class="ticket-pager" id="firstPager" hidden>
+    <button type="button" class="ticket-arrow" id="firstPrev" aria-label="上一张票根">‹</button>
+    <span class="ticket-page" id="firstPageLabel">1 / 1</span>
+    <button type="button" class="ticket-arrow" id="firstNext" aria-label="下一张票根">›</button>
+  </div>
   <p class="small-note" id="firstEmpty" style="margin-top:10px">还没有票根，从“第一次”开始记录下来吧 ♡</p>
 </section>
 <div class="section-title" id="food"><h2>Our Food Diary</h2><p>一百张一起吃过的美食，一格一格填满</p></div>
@@ -1197,34 +1212,83 @@ function ticketDate(value){
   if (!year || !month || !day) return String(value || '');
   return year + '.' + month + '.' + day;
 }
+let firstPageIndex = 0;
+function buildTicket(item){
+  const card = element('article', '', 'ticket');
+  const stub = element('div', '', 'ticket-stub');
+  stub.append(element('span', 'FIRST', 'stub-label'), element('span', ticketDate(item.date), 'stub-date'));
+  const body = element('div', '', 'ticket-body');
+  const photo = String(item.photo || '').trim();
+  if (photo) {
+    const image = element('img');
+    image.className = 'ticket-photo';
+    image.src = /^(api\/|https?:|data:)/.test(photo) ? photo : 'photos/' + encodeURIComponent(photo);
+    image.alt = '';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.onerror = () => image.remove();
+    body.append(image);
+  }
+  body.append(element('h4', item.title));
+  if (item.note) body.append(element('p', item.note, 'ticket-note'));
+  appendAdminDelete(body, 'firsts', item.id);
+  card.append(stub, body);
+  return card;
+}
 function renderFirsts(){
   const wall = $('firstWall');
   const items = (records.firsts || []).slice()
     .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   $('firstEmpty').hidden = items.length > 0;
-  wall.replaceChildren(...items.map(item => {
-    const card = element('article', '', 'ticket');
-    const stub = element('div', '', 'ticket-stub');
-    stub.append(element('span', 'FIRST', 'stub-label'), element('span', ticketDate(item.date), 'stub-date'));
-    const body = element('div', '', 'ticket-body');
-    const photo = String(item.photo || '').trim();
-    if (photo) {
-      const image = element('img');
-      image.className = 'ticket-photo';
-      image.src = /^(api\/|https?:|data:)/.test(photo) ? photo : 'photos/' + encodeURIComponent(photo);
-      image.alt = '';
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      image.onerror = () => image.remove();
-      body.append(image);
-    }
-    body.append(element('h4', item.title));
-    if (item.note) body.append(element('p', item.note, 'ticket-note'));
-    appendAdminDelete(body, 'firsts', item.id);
-    card.append(stub, body);
-    return card;
-  }));
+  const pager = $('firstPager');
+  if (!items.length) {
+    wall.replaceChildren();
+    wall.classList.remove('single');
+    if (pager) pager.hidden = true;
+    return;
+  }
+  firstPageIndex = Math.min(Math.max(0, firstPageIndex), items.length - 1);
+  wall.classList.add('single');
+  wall.replaceChildren(buildTicket(items[firstPageIndex]));
+  if (pager) {
+    pager.hidden = items.length < 2;
+    $('firstPageLabel').textContent = (firstPageIndex + 1) + ' / ' + items.length;
+    $('firstPrev').disabled = firstPageIndex === 0;
+    $('firstNext').disabled = firstPageIndex === items.length - 1;
+  }
 }
+function turnFirstPage(step){
+  const total = (records.firsts || []).length;
+  if (total < 2) return;
+  const next = Math.min(Math.max(0, firstPageIndex + step), total - 1);
+  if (next === firstPageIndex) return;
+  firstPageIndex = next;
+  renderFirsts();
+}
+(function bindFirstPager(){
+  const prev = $('firstPrev');
+  const next = $('firstNext');
+  const wall = $('firstWall');
+  if (prev) prev.addEventListener('click', () => turnFirstPage(-1));
+  if (next) next.addEventListener('click', () => turnFirstPage(1));
+  if (!wall) return;
+  wall.setAttribute('tabindex', '0');
+  let startX = null;
+  wall.addEventListener('touchstart', event => {
+    startX = event.touches && event.touches[0] ? event.touches[0].clientX : null;
+  }, {passive: true});
+  wall.addEventListener('touchend', event => {
+    if (startX === null) return;
+    const touch = event.changedTouches && event.changedTouches[0];
+    const dx = touch ? touch.clientX - startX : 0;
+    startX = null;
+    if (Math.abs(dx) > 45) turnFirstPage(dx < 0 ? 1 : -1);
+  }, {passive: true});
+  wall.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') { event.preventDefault(); turnFirstPage(-1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); turnFirstPage(1); }
+  });
+})();
 
 function recordDateLabel(value){
   const date = new Date(value);
