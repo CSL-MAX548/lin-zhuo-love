@@ -1567,9 +1567,13 @@ function visitDevice(ua){
   else if (/Firefox\//.test(text)) browser = 'Firefox';
   return [system, browser].filter(Boolean).join(' · ');
 }
+const COUNTRY_NAMES = {CN:'中国',HK:'中国香港',TW:'中国台湾',MO:'中国澳门',US:'美国',CA:'加拿大',GB:'英国',JP:'日本',KR:'韩国',SG:'新加坡',MY:'马来西亚',AU:'澳大利亚',NZ:'新西兰',DE:'德国',FR:'法国',IT:'意大利',ES:'西班牙',NL:'荷兰',RU:'俄罗斯',TH:'泰国',VN:'越南',PH:'菲律宾',ID:'印尼',IN:'印度'};
 function visitRegion(entry){
-  const parts = [entry && entry.country, entry && entry.city].filter(Boolean);
-  return parts.length ? parts.join(' ') : '';
+  if (!entry) return '';
+  const code = String(entry.country || '').toUpperCase();
+  const country = COUNTRY_NAMES[code] || code;
+  const parts = [country, entry.region, entry.city].filter(Boolean);
+  return parts.length ? parts.join('·') : '';
 }
 async function logVisit(){
   try {
