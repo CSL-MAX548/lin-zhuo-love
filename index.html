@@ -365,26 +365,6 @@ body.night .ticket:nth-child(3n+2) .ticket-body h4{color:#ffd4e6}
 body.night .ticket:nth-child(3n+3) .ticket-body h4{color:#cfe3ff}
 body.night .ticket-note{color:#cfc4dd}
 body.night .stub-label,body.night .stub-date{color:#c9b6dc}
-/* ───────── 美食墙：10 × 10 共 100 格 ───────── */
-.food-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin-top:6px}
-.food-cell{position:relative;aspect-ratio:1/1;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed #e9c3d7;border-radius:9px;background:#fffafd;color:#b596a8;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-.food-cell:hover,.food-cell:focus-visible{transform:translateY(-2px);border-color:var(--pink);box-shadow:0 6px 16px #d79ab433;outline:none}
-.food-cell .food-add{font-size:clamp(6.5px,.92vw,11px);line-height:1.25;text-align:center;padding:0 2px;pointer-events:none}
-.food-cell.filled{border-style:solid;border-color:#fff;background:#f7ece2;box-shadow:0 3px 10px #b5869933}
-.food-cell img{width:100%;height:100%;object-fit:cover;display:block}
-.food-cell .food-num{position:absolute;left:4px;bottom:3px;font-size:9px;color:#fff;text-shadow:0 1px 3px #000a;pointer-events:none;opacity:0;transition:opacity .18s}
-.food-cell.filled:hover .food-num,.food-cell.filled:focus-visible .food-num{opacity:.9}
-.food-cell .food-del{position:absolute;top:2px;right:2px;width:17px;height:17px;border:0;border-radius:50%;background:#00000080;color:#fff;font-size:11px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:1}
-.food-cell.uploading:after{content:"";position:absolute;inset:0;background:#ffffffa6;backdrop-filter:blur(1px)}
-@media(max-width:620px){.food-grid{gap:3px}.food-cell{border-radius:5px}.food-cell .food-add{font-size:7px}.food-cell .food-del{width:14px;height:14px;font-size:9px}}
-body.night .food-cell{background:rgba(255,255,255,.06);border-color:rgba(230,200,255,.26);color:#b6abcf}
-body.night .food-cell:hover,body.night .food-cell:focus-visible{border-color:#f0b7d6}
-body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18);box-shadow:0 3px 10px #00000055}
-#foodPreview[open]{display:grid;place-items:center;padding:0;border:0;background:transparent;overflow:visible}
-#foodPreview::backdrop{background:#28182be8;backdrop-filter:blur(5px)}
-#foodPreview img{display:block;max-width:94vw;max-height:86vh;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 14px 44px #00000070}
-#foodPreview form{position:absolute;top:-34px;right:0;margin:0}
-#foodPreview form button{padding:5px 12px;background:#fff8fc}
 </style></head>
 <body>
 <div id="nightSky" aria-hidden="true"><canvas id="starCanvas"></canvas></div>
@@ -411,7 +391,7 @@ body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(
   </div>
 </div>
 <div id="site" class="hidden">
-<div class="site-header"><header><div class="brand">♡ LIN · ZHUO</div><nav class="nav" aria-label="页面导航"><a href="#days">恋爱计时</a><a href="#meet">见面</a><a href="#anniversaries">纪念日</a><a href="#moments">回忆</a><a href="#firsts">第一次</a><a href="#food">美食</a><a href="#wishes">心愿</a><a href="#diary">日记</a><a href="#mailbox">信箱</a><a href="#letter">情书</a><a href="#music">音乐</a></nav></header></div>
+<div class="site-header"><header><div class="brand">♡ LIN · ZHUO</div><nav class="nav" aria-label="页面导航"><a href="#days">恋爱计时</a><a href="#meet">见面</a><a href="#anniversaries">纪念日</a><a href="#moments">回忆</a><a href="#firsts">第一次</a><a href="#wishes">心愿</a><a href="#diary">日记</a><a href="#mailbox">信箱</a><a href="#letter">情书</a><a href="#music">音乐</a></nav></header></div>
 <main>
 <section class="hero"><div class="hero-content"><div class="eyebrow">A LOVE STORY WRITTEN BY TWO</div><h1>林 · 卓</h1><div class="sub">从 2026.02.12 开始，故事一直继续</div><div class="since">♡ 一眼心动 · 一生浪漫 ♡</div></div></section>
 <div class="section-title" id="days"><h2>Every Day With You</h2><p>把每一个相伴的瞬间，都变成温柔的回忆</p></div>
@@ -489,16 +469,6 @@ body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(
   <div class="ticket-wall" id="firstWall"></div>
   <p class="small-note" id="firstEmpty" style="margin-top:10px">还没有票根，从“第一次”开始记录下来吧 ♡</p>
 </section>
-<div class="section-title" id="food"><h2>Our Food Diary</h2><p>一百张一起吃过的美食，一格一格填满</p></div>
-<section class="panel">
-  <div class="food-grid" id="foodGrid" aria-label="美食照片墙，点击格子从相册添加照片"></div>
-  <p class="small-note" id="foodCount" style="margin-top:14px">已经收集 0 / 100 张 ♡</p>
-  <input type="file" id="foodFile" accept="image/*" hidden>
-</section>
-<dialog id="foodPreview" aria-label="美食大图">
-  <form method="dialog"><button class="soft-btn" autofocus>关闭</button></form>
-  <img id="foodPreviewImage" alt="">
-</dialog>
 <div class="section-title" id="wishes"><h2>心愿清单</h2><p>继续创造属于我们的故事</p></div>
 <section class="panel">
   <form id="wishForm" class="record-form">
@@ -593,7 +563,7 @@ const CLOUD_URL = '';
 const DATE_LABEL = new Intl.DateTimeFormat('zh-CN', {year:'numeric', month:'long', day:'numeric'});
 const DEFAULT_RECORDS = {
   anniversaries: [{id:'first', title:'恋爱 1 周年纪念日', date:'2026-02-12', annual:false}],
-  wishes: [], diary: [], questions: [], mail: [], firsts: [], food: [],
+  wishes: [], diary: [], questions: [], mail: [], firsts: [],
   /* meta：下次见面日期 + 两座城市（管理员可在页面里改） */
   meta: {nextMeet:'', cityA:'嘉兴', cityB:'蚌埠'}
 };
@@ -661,7 +631,6 @@ function plainRecords(next){
     questions: next.questions || [],
     mail: next.mail || [],
     firsts: next.firsts || [],
-    food: next.food || [],
     meta: next.meta && typeof next.meta === 'object' ? next.meta : {}
   };
 }
@@ -778,9 +747,9 @@ function normalizeAnswers(value){
   return Object.keys(value).map(key => value[key]).filter(item => item && typeof item === 'object');
 }
 function normalize(raw){
-  const out = {anniversaries: [], wishes: [], diary: [], questions: [], mail: [], firsts: [], food: [], meta: {}};
+  const out = {anniversaries: [], wishes: [], diary: [], questions: [], mail: [], firsts: [], meta: {}};
   if (!raw || typeof raw !== 'object') return out;
-  for (const group of ['anniversaries', 'wishes', 'diary', 'questions', 'mail', 'firsts', 'food']) {
+  for (const group of ['anniversaries', 'wishes', 'diary', 'questions', 'mail', 'firsts']) {
     const value = raw[group];
     if (!value) continue;
     if (Array.isArray(value)) {
@@ -1160,7 +1129,6 @@ function renderAllLists(){
   renderDiary();
   renderMail();
   renderFirsts();
-  renderFood();
   renderMeet();
 }
 /* ───────── 我们的第一次：票根墙 ───────── */
@@ -1203,118 +1171,6 @@ function recordDateLabel(value){
   if (isNaN(+date)) return '';
   return DATE_LABEL.format(date);
 }
-
-/* ───────── 美食墙：10 × 10 共 100 格，谁都能贴 ───────── */
-const FOOD_SLOTS = 100;
-const FOOD_PHOTO_API = 'api/first-photo';
-let foodPendingSlot = 0;
-
-function foodPhotoUrl(photo){
-  const value = String(photo || '').trim();
-  if (!value) return '';
-  return /^(api\/|https?:|data:)/.test(value) ? value : 'photos/' + encodeURIComponent(value);
-}
-function renderFood(){
-  const grid = $('foodGrid');
-  if (!grid) return;
-  const used = new Map();
-  for (const item of (records.food || [])) {
-    const slot = Number(item && item.slot);
-    if (slot >= 1 && slot <= FOOD_SLOTS && !used.has(slot)) used.set(slot, item);
-  }
-  const cells = [];
-  let filled = 0;
-  for (let slot = 1; slot <= FOOD_SLOTS; slot++) {
-    const item = used.get(slot);
-    const cell = element('button', '', 'food-cell');
-    cell.type = 'button';
-    const url = item ? foodPhotoUrl(item.photo) : '';
-    if (url) {
-      filled++;
-      cell.classList.add('filled');
-      const image = element('img');
-      image.src = url;
-      image.alt = '美食照片第 ' + slot + ' 格';
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      cell.append(image, element('span', String(slot), 'food-num'));
-      cell.onclick = () => openFoodPreview(url);
-      if (adminMode) {
-        const del = element('button', '×', 'food-del');
-        del.type = 'button';
-        del.title = '删除这张照片';
-        del.setAttribute('aria-label', '删除第 ' + slot + ' 格照片');
-        del.onclick = event => { event.stopPropagation(); removeFood(slot); };
-        cell.append(del);
-      }
-    } else {
-      cell.append(element('span', '添加照片', 'food-add'));
-      cell.setAttribute('aria-label', '第 ' + slot + ' 格，点击从相册添加照片');
-      cell.onclick = () => pickFoodPhoto(slot);
-    }
-    cells.push(cell);
-  }
-  grid.replaceChildren(...cells);
-  const count = $('foodCount');
-  if (count) count.textContent = '已经收集 ' + filled + ' / ' + FOOD_SLOTS + ' 张' + (filled >= FOOD_SLOTS ? '，一百张全部集满啦 ♡' : ' ♡');
-}
-function pickFoodPhoto(slot){
-  foodPendingSlot = slot;
-  const input = $('foodFile');
-  input.value = '';
-  input.click();
-}
-function openFoodPreview(url){
-  const dialog = $('foodPreview');
-  $('foodPreviewImage').src = url;
-  $('foodPreviewImage').alt = '美食大图';
-  if (typeof dialog.showModal === 'function') dialog.showModal();
-}
-$('foodPreview').addEventListener('close', () => $('foodPreviewImage').removeAttribute('src'));
-async function saveFoodPhoto(slot, dataUrl){
-  const cell = $('foodGrid').children[slot - 1];
-  if (cell) cell.classList.add('uploading');
-  try {
-    const id = await uploadFirstPhoto(dataUrl);
-    const list = (records.food || []).filter(item => Number(item && item.slot) !== slot);
-    list.push({slot, photo: FOOD_PHOTO_API + '?id=' + id, at: new Date().toISOString()});
-    await commit({...records, food: list}, '第 ' + slot + ' 格填上啦 ♡');
-    renderFood();
-  } catch (error) {
-    if (cell) cell.classList.remove('uploading');
-    toast('照片没传上去，等一会儿再点一次这一格');
-  }
-}
-async function removeFood(slot){
-  if (!adminMode) return;
-  if (!await askConfirm('确认把第 ' + slot + ' 格的美食照片删掉吗？')) return;
-  try {
-    const list = (records.food || []).filter(item => Number(item && item.slot) !== slot);
-    await commit({...records, food: list}, '已删除');
-    renderFood();
-  } catch (error) {
-    toast('删除失败了，等一会儿再试一次');
-  }
-}
-$('foodFile').addEventListener('change', async event => {
-  const file = event.target.files && event.target.files[0];
-  const slot = foodPendingSlot;
-  foodPendingSlot = 0;
-  if (!file || !slot) return;
-  if (file.size > 15 * 1024 * 1024) {
-    toast('这张照片太大了，换一张小一点的吧');
-    event.target.value = '';
-    return;
-  }
-  toast('照片正在上传…');
-  try {
-    const dataUrl = await shrinkImage(file);
-    await saveFoodPhoto(slot, dataUrl);
-  } catch (error) {
-    toast('这张照片读不出来，换一张试试');
-  }
-  event.target.value = '';
-});
 
 /* ───────── 心情日记 ───────── */
 function renderDiary(){
