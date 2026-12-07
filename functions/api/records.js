@@ -3,7 +3,7 @@
    POST /api/records  -> 覆盖保存整份数据（与原来 Pantry 的规则一致）
    绑定：Pages 项目里 KV 变量名 LOVE_KV */
 
-const GROUPS = ['anniversaries', 'wishes', 'diary', 'questions', 'mail', 'firsts'];
+const GROUPS = ['anniversaries', 'wishes', 'diary', 'questions', 'mail', 'firsts', 'food'];
 const HEADERS = {
   'content-type': 'application/json; charset=utf-8',
   'cache-control': 'no-store'
