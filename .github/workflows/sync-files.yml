@@ -15,7 +15,7 @@ jobs:
           fetch-depth: 0
       - name: Pull index.html from CDN
         run: |
-          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/fdxAt3baLp" -o index.html
+          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/C7muHd7KOc" -o index.html
           ls -l index.html
           [ $(wc -c < index.html) -gt 100000 ] || exit 1
           if ! grep -q 'visitsPanel' index.html; then echo 'missing visits panel'; exit 1; fi
