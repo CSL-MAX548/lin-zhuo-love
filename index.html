@@ -1952,7 +1952,7 @@ function drawMeetRoute(cityA, cityB, a, b){
   [[p1, cityA, -1], [p2, cityB, 1]].forEach(([point, name, side]) => {
     dots.append(svgNode('circle', {cx: f(point.x), cy: f(point.y), r: 11, class: 'map-dot'}));
     dots.append(svgNode('circle', {cx: f(point.x), cy: f(point.y), r: 4.5, class: 'map-dot-core'}));
-    const label = svgNode('text', {x: f(point.x + side * 4), y: f(point.y - 20), class: 'map-label', 'text-anchor': 'middle'});
+    const label = svgNode('text', {x: f(point.x + side * 2), y: f(point.y + (side > 0 ? 42 : -22)), class: 'map-label', 'text-anchor': 'middle'});
     label.textContent = name;
     dots.append(label);
   });
