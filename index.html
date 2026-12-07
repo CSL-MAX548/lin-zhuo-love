@@ -393,7 +393,7 @@ body.night .stub-label,body.night .stub-date{color:#c9b6dc}
 .food-cell.filled:hover .food-num,.food-cell.filled:focus-visible .food-num{opacity:.9}
 .food-cell .food-del{position:absolute;top:2px;right:2px;width:17px;height:17px;border:0;border-radius:50%;background:#00000080;color:#fff;font-size:11px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:1}
 .food-cell.uploading:after{content:"";position:absolute;inset:0;background:#ffffffa6;backdrop-filter:blur(1px)}
-@media(max-width:620px){.food-grid{gap:3px}.food-cell{border-radius:5px}.food-cell .food-add{font-size:7px}.food-cell .food-del{width:14px;height:14px;font-size:9px}}
+@media(max-width:620px){.food-grid{gap:3px}.food-cell{border-radius:5px}.food-cell .food-add{font-size:0;line-height:1}.food-cell .food-add:after{content:"＋";font-size:15px;font-weight:600;color:#c98aab;line-height:1}body.night .food-cell .food-add:after{color:#e0a9c6}.food-cell .food-del{width:14px;height:14px;font-size:9px}}
 body.night .food-cell{background:rgba(255,255,255,.06);border-color:rgba(230,200,255,.26);color:#b6abcf}
 body.night .food-cell:hover,body.night .food-cell:focus-visible{border-color:#f0b7d6}
 body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18);box-shadow:0 3px 10px #00000055}
