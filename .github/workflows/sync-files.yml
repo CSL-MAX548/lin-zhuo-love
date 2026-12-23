@@ -15,12 +15,13 @@ jobs:
           fetch-depth: 0
       - name: Pull index.html from CDN
         run: |
-          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/ml4zrF4pP8" -o index.html
+          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/DMLJcoG2wj" -o index.html
           ls -l index.html
           [ $(wc -c < index.html) -gt 100000 ] || exit 1
           grep -q 'API_ORIGIN' index.html || exit 1
           grep -q 'visitsPanel' index.html || exit 1
-          grep -q 'isChristmasNow' index.html || exit 1
+          grep -q 'festivalNow' index.html || exit 1
+          grep -q 'HAPPY NEW YEAR' index.html || exit 1
       - name: Commit and push
         run: |
           git config user.name 'CSL-MAX548'
