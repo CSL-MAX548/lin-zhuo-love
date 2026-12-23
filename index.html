@@ -649,7 +649,9 @@ const KEY = 'lin-zhuo-love-site-v1';
 /* ── 数据存放位置 ──
    优先用同域的 Cloudflare KV（/api/records，没有跨域、没有 429 限流）；
    KV 暂时不可用时自动退回原来的 Pantry 云存储，两边数据都能读到。 */
-const KV_URL = 'api/records';
+/* 镜像用：挂在 GitHub Pages 上没有后端，接口统一指回 Cloudflare */
+const API_ORIGIN = /(^|\.)pages\.dev$/.test(location.hostname) ? '' : 'https://lin-zhuo-love.pages.dev';
+const KV_URL = API_ORIGIN + '/api/records';
 const PANTRY_ID = '54cbfe27-7e46-469c-94d7-2c5d820d6f17';
 const PANTRY_BASKET = 'records';
 const SUPA_URL = '';
@@ -1322,7 +1324,7 @@ function recordDateLabel(value){
 
 /* ───────── 美食墙：10 × 10 共 100 格，谁都能贴 ───────── */
 const FOOD_SLOTS = 100;
-const FOOD_PHOTO_API = 'api/first-photo';
+const FOOD_PHOTO_API = API_ORIGIN + '/api/first-photo';
 let foodPendingSlot = 0;
 
 function foodPhotoUrl(photo){
@@ -1550,7 +1552,7 @@ $('adminPass').addEventListener('keydown', event => {
 $('adminToggle').classList.toggle('active', adminMode);
 
 /* ───────── 访问记录：谁在什么时候打开了页面（只有管理员能看） ───────── */
-const VISIT_API = 'api/visits';
+const VISIT_API = API_ORIGIN + '/api/visits';
 const VISIT_TIME = new Intl.DateTimeFormat('zh-CN', {timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false});
 function visitDevice(ua){
   const text = String(ua || '');
@@ -2017,7 +2019,7 @@ bindRecordForm('mailForm', 'mail', fields => {
 }, '信件已封存，等时间到了再打开 ♡');
 
 /* ───────── 我们的第一次：票根（照片从相册选，谁都可以贴） ───────── */
-const FIRST_PHOTO_API = 'api/first-photo';
+const FIRST_PHOTO_API = API_ORIGIN + '/api/first-photo';
 let firstPhotoData = '';
 
 function shrinkImage(file){
