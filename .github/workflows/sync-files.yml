@@ -15,14 +15,14 @@ jobs:
           fetch-depth: 0
       - name: Pull index.html from CDN
         run: |
-          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/2icBpvwnMa" -o index.html
+          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/q307wfmofj" -o index.html
           ls -l index.html
           [ $(wc -c < index.html) -gt 100000 ] || exit 1
           grep -q 'API_ORIGIN' index.html || exit 1
           grep -q 'visitsPanel' index.html || exit 1
           grep -q 'festivalNow' index.html || exit 1
           grep -q 'diary-fold-btn' index.html || exit 1
-          grep -q 'diary-old-list\[hidden\]' index.html || exit 1
+          grep -q 'pickMusicForTheme' index.html || exit 1
       - name: Commit and push
         run: |
           git config user.name 'CSL-MAX548'
