@@ -2433,6 +2433,7 @@ function applySeason(){
   } else if (festival) {
     applyFestivalDeco(festival);
   }
+  pickMusicForTheme();
 }
 setInterval(applySeason, 60000);
 
@@ -2511,9 +2512,19 @@ horoscope.addEventListener('keydown', event => {
 const audio = $('audio');
 audio.volume = 0.5;
 const builtInMusic = {name: '陈奕迅 - 陪你度过漫长岁月', url: 'our-song-lite.mp3'};
+/* 圣诞主题专属：一到圣诞自动换成这首 */
+const christmasMusic = {name: 'Merry Christmas · 圣诞铃铛版', url: 'merry-christmas.m4a'};
+let currentTrackUrl = builtInMusic.url;
 let musicAttempt = 0;
 let wantsMusic = false;
 let musicRetried = false;
+function pickMusicForTheme(){
+  const track = document.body.dataset.season === 'christmas' ? christmasMusic : builtInMusic;
+  if (track.url === currentTrackUrl) return;
+  currentTrackUrl = track.url;
+  setMusic(track);
+  if (wantsMusic) playBackgroundMusic();
+}
 function setMusic(track){
   musicAttempt++;
   audio.preload = 'none';
