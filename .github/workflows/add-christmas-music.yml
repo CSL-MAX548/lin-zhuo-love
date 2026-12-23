@@ -1,0 +1,27 @@
+name: add-christmas-music
+on:
+  push:
+    paths:
+      - '.github/music-trigger.txt'
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch christmas track
+        run: |
+          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/RnC2XkXIG2" -o merry-christmas.m4a
+          ls -l merry-christmas.m4a
+          [ $(wc -c < merry-christmas.m4a) -gt 500000 ] || exit 1
+      - name: Commit and push
+        run: |
+          git config user.name 'CSL-MAX548'
+          git config user.email 'cui_song_lin@163.com'
+          git add merry-christmas.m4a
+          git commit -m 'feat: 加入圣诞背景音乐' || echo 'no changes'
+          git push origin HEAD:main
