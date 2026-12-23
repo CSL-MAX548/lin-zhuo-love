@@ -271,6 +271,18 @@ body{overflow-x:clip}
 .diary-date{font-size:11.5px;color:#96707f;letter-spacing:.05em}
 .diary-text{margin:0;font-size:14.5px;line-height:1.65;color:#5d4150;white-space:pre-wrap;word-break:break-word}
 .diary-list .admin-row{margin-top:2px}
+/* 日记：今天常显，更早的折叠 */
+.diary-today-tag{font:11px/1 Georgia,serif;letter-spacing:.12em;color:#c0718f;background:#ffeef5;border:1px solid #f6cfdd;border-radius:999px;padding:3px 8px;justify-self:start}
+.diary-fold{display:block!important;padding:0!important;background:none!important;border:0!important;grid-template-columns:1fr!important}
+.diary-fold-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:14px;border:1px dashed #eec3d6;background:#fffafd;color:#a4698a;font-size:13px;letter-spacing:.03em;transition:background .2s ease,color .2s ease}
+.diary-fold-btn:hover{background:#fff3f9;color:#8f5075}
+.diary-fold-btn .fold-arrow{font-size:11px;transition:transform .25s ease}
+.diary-fold-btn.open .fold-arrow{transform:rotate(180deg)}
+.diary-old-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+body.night .diary-today-tag{color:#ffc2d8;background:rgba(255,150,190,.14);border-color:rgba(255,180,210,.3)}
+body.night .diary-fold-btn{background:rgba(255,255,255,.06);border-color:rgba(230,180,210,.3);color:#e3b5cd}
+body.night .diary-fold-btn:hover{background:rgba(255,255,255,.12);color:#ffd3e4}
+body.night #diaryList .diary-fold-btn{background:rgba(255,255,255,.06)}
 .empty-note{grid-column:1/-1;margin:0;font-size:13.5px;color:#9a7d8c;text-align:center;padding:14px 0}
 .record-form select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#c98faa 50%),linear-gradient(135deg,#c98faa 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 13px) 50%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:38px}
 /* ───────── 夜间观看模式（北京时间 19:00-07:00） ───────── */
@@ -562,11 +574,6 @@ body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(
     <button class="primary" type="submit">贴上一张票根</button>
   </form>
   <div class="ticket-wall" id="firstWall"></div>
-  <div class="ticket-pager" id="firstPager" hidden>
-    <button type="button" class="ticket-arrow" id="firstPrev" aria-label="上一张票根">‹</button>
-    <span class="ticket-page" id="firstPageLabel">1 / 1</span>
-    <button type="button" class="ticket-arrow" id="firstNext" aria-label="下一张票根">›</button>
-  </div>
   <p class="small-note" id="firstEmpty" style="margin-top:10px">还没有票根，从“第一次”开始记录下来吧 ♡</p>
 </section>
 <div class="section-title" id="food"><h2>Our Food Diary</h2><p>一百张一起吃过的美食，一格一格填满</p></div>
@@ -1262,7 +1269,6 @@ function ticketDate(value){
   if (!year || !month || !day) return String(value || '');
   return year + '.' + month + '.' + day;
 }
-let firstPageIndex = 0;
 function buildTicket(item){
   const card = element('article', '', 'ticket');
   const stub = element('div', '', 'ticket-stub');
@@ -1290,55 +1296,13 @@ function renderFirsts(){
   const items = (records.firsts || []).slice()
     .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   $('firstEmpty').hidden = items.length > 0;
-  const pager = $('firstPager');
+  wall.classList.remove('single');
   if (!items.length) {
     wall.replaceChildren();
-    wall.classList.remove('single');
-    if (pager) pager.hidden = true;
     return;
   }
-  firstPageIndex = Math.min(Math.max(0, firstPageIndex), items.length - 1);
-  wall.classList.add('single');
-  wall.replaceChildren(buildTicket(items[firstPageIndex]));
-  if (pager) {
-    pager.hidden = items.length < 2;
-    $('firstPageLabel').textContent = (firstPageIndex + 1) + ' / ' + items.length;
-    $('firstPrev').disabled = firstPageIndex === 0;
-    $('firstNext').disabled = firstPageIndex === items.length - 1;
-  }
+  wall.replaceChildren(...items.map(buildTicket));
 }
-function turnFirstPage(step){
-  const total = (records.firsts || []).length;
-  if (total < 2) return;
-  const next = Math.min(Math.max(0, firstPageIndex + step), total - 1);
-  if (next === firstPageIndex) return;
-  firstPageIndex = next;
-  renderFirsts();
-}
-(function bindFirstPager(){
-  const prev = $('firstPrev');
-  const next = $('firstNext');
-  const wall = $('firstWall');
-  if (prev) prev.addEventListener('click', () => turnFirstPage(-1));
-  if (next) next.addEventListener('click', () => turnFirstPage(1));
-  if (!wall) return;
-  wall.setAttribute('tabindex', '0');
-  let startX = null;
-  wall.addEventListener('touchstart', event => {
-    startX = event.touches && event.touches[0] ? event.touches[0].clientX : null;
-  }, {passive: true});
-  wall.addEventListener('touchend', event => {
-    if (startX === null) return;
-    const touch = event.changedTouches && event.changedTouches[0];
-    const dx = touch ? touch.clientX - startX : 0;
-    startX = null;
-    if (Math.abs(dx) > 45) turnFirstPage(dx < 0 ? 1 : -1);
-  }, {passive: true});
-  wall.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') { event.preventDefault(); turnFirstPage(-1); }
-    if (event.key === 'ArrowRight') { event.preventDefault(); turnFirstPage(1); }
-  });
-})();
 
 function recordDateLabel(value){
   const date = new Date(value);
@@ -1458,7 +1422,19 @@ $('foodFile').addEventListener('change', async event => {
   event.target.value = '';
 });
 
-/* ───────── 心情日记 ───────── */
+/* ───────── 心情日记：只显示当天，更早的折叠起来 ───────── */
+let diaryFoldOpen = false;
+function buildDiaryItem(entry){
+  const li = element('li');
+  const mood = element('span', entry.mood || '😊', 'diary-mood');
+  const main = element('div', '', 'diary-main');
+  const day = recordDate(entry.date);
+  main.append(element('div', isNaN(+day) ? String(entry.date || '') : DATE_LABEL.format(day), 'diary-date'));
+  main.append(element('p', entry.title, 'diary-text'));
+  appendAdminDelete(main, 'diary', entry.id);
+  li.append(mood, main);
+  return li;
+}
 function renderDiary(){
   const list = $('diaryList');
   const entries = (records.diary || []).slice()
@@ -1469,16 +1445,41 @@ function renderDiary(){
     list.append(element('li', '还没有日记，从今天开始记一句吧 ♡', 'empty-note'));
     return;
   }
-  for (const entry of entries) {
-    const li = element('li');
-    const mood = element('span', entry.mood || '😊', 'diary-mood');
-    const main = element('div', '', 'diary-main');
-    const day = recordDate(entry.date);
-    main.append(element('div', isNaN(+day) ? String(entry.date || '') : DATE_LABEL.format(day), 'diary-date'));
-    main.append(element('p', entry.title, 'diary-text'));
-    appendAdminDelete(main, 'diary', entry.id);
-    li.append(mood, main);
-    list.append(li);
+  const today = todayValue();
+  const todayEntries = entries.filter(entry => String(entry.date || '').slice(0, 10) === today);
+  const olderEntries = entries.filter(entry => String(entry.date || '').slice(0, 10) !== today);
+  /* 今天 */
+  if (todayEntries.length) {
+    for (const entry of todayEntries) {
+      const li = buildDiaryItem(entry);
+      li.querySelector('.diary-date').append(' ', element('span', '今天', 'diary-today-tag'));
+      list.append(li);
+    }
+  } else {
+    list.append(element('li', '今天还没有记录，写一句吧 ♡', 'empty-note'));
+  }
+  /* 更早的折叠 */
+  if (olderEntries.length) {
+    const foldLi = element('li', '', 'diary-fold');
+    const button = element('button', '', 'diary-fold-btn');
+    button.type = 'button';
+    const older = element('ul', '', 'diary-old-list');
+    for (const entry of olderEntries) older.append(buildDiaryItem(entry));
+    const sync = () => {
+      older.hidden = !diaryFoldOpen;
+      button.classList.toggle('open', diaryFoldOpen);
+      button.replaceChildren(
+        element('span', diaryFoldOpen ? '收起更早的日记' : '更早的日记 · ' + olderEntries.length + ' 条', 'fold-label'),
+        element('span', '▾', 'fold-arrow')
+      );
+    };
+    button.addEventListener('click', () => {
+      diaryFoldOpen = !diaryFoldOpen;
+      sync();
+    });
+    sync();
+    foldLi.append(button, older);
+    list.append(foldLi);
   }
 }
 function todayValue(){
