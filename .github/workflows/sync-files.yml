@@ -15,10 +15,11 @@ jobs:
           fetch-depth: 0
       - name: Pull index.html from CDN
         run: |
-          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/UBjV2aOp52" -o index.html
+          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/3ggr2M7axb" -o index.html
           ls -l index.html
           [ $(wc -c < index.html) -gt 100000 ] || exit 1
-          if ! grep -q 'visitsPanel' index.html; then echo 'missing visits panel'; exit 1; fi
+          grep -q 'API_ORIGIN' index.html || exit 1
+          grep -q 'visitsPanel' index.html || exit 1
       - name: Commit and push
         run: |
           git config user.name 'CSL-MAX548'
