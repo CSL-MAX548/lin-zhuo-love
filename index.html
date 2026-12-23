@@ -20,13 +20,23 @@ body[data-season="christmas"] .hero{box-shadow:0 20px 55px rgba(120,40,46,.28)}
 body[data-season="christmas"] .panel,body[data-season="christmas"] .hero-card{border-color:rgba(255,255,255,.86);box-shadow:0 18px 55px rgba(120,60,70,.14)}
 body[data-season="christmas"] .stat .num{color:var(--accent)}
 body[data-season="christmas"] .section-title h2:after{content:" 🎄"}
-#xmasSnow{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;display:none}
-#xmasSnow span{position:absolute;top:-8vh;color:#fff;text-shadow:0 0 7px rgba(168,210,255,.75);animation:xmasFall linear infinite}
-@keyframes xmasFall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}12%{opacity:.92}100%{transform:translate3d(3.5vw,110vh,0) rotate(200deg);opacity:.18}}
-@media (prefers-reduced-motion:reduce){#xmasSnow{display:none!important}}
+#festiveLayer{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;display:none}
+#festiveLayer span{position:absolute;top:-8vh;color:#fff;text-shadow:0 0 7px rgba(168,210,255,.75);animation:festiveFall linear infinite}
+@keyframes festiveFall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}12%{opacity:.92}100%{transform:translate3d(3.5vw,110vh,0) rotate(200deg);opacity:.18}}
+@media (prefers-reduced-motion:reduce){#festiveLayer{display:none!important}}
 body.night[data-season="christmas"]{--accent:#f0b0b4;--title:#f4c2c4;--pink:#e2909a;--deep:#c98a8f}
 body.night[data-season="christmas"] .hero{background:linear-gradient(125deg,rgba(96,26,32,.92),rgba(16,56,40,.9)),radial-gradient(circle at 50% 30%,rgba(255,220,220,.18),transparent 60%)}
 body.night[data-season="christmas"] .brand{color:#f6b9b4}
+/* 元旦主题：每年 12 月 31 日、1 月 1 日（北京时间）自动切换 */
+body[data-season="newyear"]{--bg1:#fffaf1;--bg2:#fdf0da;--bg3:#f8efe6;--hero1:rgba(216,163,74,.86);--hero2:rgba(124,82,150,.74);--accent:#bf8a1e;--title:#a5771f;--pink:#dfb04f;--deep:#8c6416;--primary1:#e9bd60;--primary2:#a176b8;--season-tint:rgba(255,238,206,.22)}
+body[data-season="newyear"] .hero:before,body[data-season="newyear"] .hero:after{content:"✧";color:rgba(255,245,214,.88)}
+body[data-season="newyear"] .hero{box-shadow:0 20px 55px rgba(160,120,50,.26)}
+body[data-season="newyear"] .panel,body[data-season="newyear"] .hero-card{border-color:rgba(255,255,255,.88);box-shadow:0 18px 55px rgba(150,120,80,.14)}
+body[data-season="newyear"] .section-title h2:after{content:" ✨"}
+body[data-season="newyear"] #festiveLayer span{color:#ffe9b0;text-shadow:0 0 9px rgba(255,206,120,.85)}
+body.night[data-season="newyear"]{--accent:#f2cd7c;--title:#f6dc9e;--pink:#e6c078;--deep:#d3a95c}
+body.night[data-season="newyear"] .hero{background:linear-gradient(125deg,rgba(112,74,26,.9),rgba(52,34,80,.92)),radial-gradient(circle at 50% 30%,rgba(255,226,168,.2),transparent 60%)}
+body.night[data-season="newyear"] .brand{color:#f6d79b}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2) 48%,var(--bg3));min-height:100vh;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.34;background-image:radial-gradient(#fff 1.2px,transparent 1.2px);background-size:26px 26px;z-index:-1}
 button,input,textarea{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
@@ -2360,47 +2370,66 @@ function seasonOf(date){
   if (month >= 8 && month <= 10) return 'autumn';
   return 'winter';
 }
-/* 圣诞主题：每年 12/24、12/25（北京时间）自动切换；?xmas=1 预览，?xmas=0 强制关闭 */
-const XMAS_PREVIEW = (() => { try { return new URLSearchParams(location.search).get('xmas'); } catch (error) { return null; } })();
+/* 节日主题：圣诞（12/24-12/25）+ 元旦（12/31-1/1），按北京时间自动切换；其余时间走四季配色
+   预览：?theme=christmas / ?theme=newyear / ?theme=off，也可用 ?xmas=1|0、?newyear=1|0 */
+const PREVIEW = (() => { try { return new URLSearchParams(location.search); } catch (error) { return new URLSearchParams(''); } })();
 const HERO_EYEBROW = 'A LOVE STORY WRITTEN BY TWO';
-function isChristmasNow(){
-  if (XMAS_PREVIEW === '1') return true;
-  if (XMAS_PREVIEW === '0') return false;
+const FESTIVE_EYEBROW = {christmas: 'MERRY CHRISTMAS', newyear: 'HAPPY NEW YEAR'};
+const FESTIVE_THEME_COLOR = {christmas: '#f4fbf6', newyear: '#fffaf1'};
+const FESTIVE_FLAKES = {christmas: ['❄', '❅', '❆'], newyear: ['✦', '✧', '✩']};
+function beijingDateParts(){
   const now = new Date(Date.now() + 8 * 3600 * 1000);
-  return now.getUTCMonth() === 11 && (now.getUTCDate() === 24 || now.getUTCDate() === 25);
+  return {month: now.getUTCMonth() + 1, day: now.getUTCDate()};
 }
-let xmasSnowReady = false;
-function applyXmasDeco(on){
-  if (on && !xmasSnowReady) {
-    xmasSnowReady = true;
-    const snow = element('div');
-    snow.id = 'xmasSnow';
-    for (let i = 0; i < 18; i++) {
-      const flake = element('span', ['❄', '❅', '❆'][i % 3]);
-      flake.style.left = (i * 53 % 101) + '%';
-      flake.style.fontSize = (8 + (i % 5) * 4) + 'px';
-      flake.style.opacity = String(.45 + (i % 4) * .16);
-      flake.style.animationDuration = (9 + i % 7) + 's';
-      flake.style.animationDelay = '-' + (i * 1.7 % 12) + 's';
-      snow.append(flake);
-    }
-    document.body.append(snow);
+function festivalNow(){
+  const theme = PREVIEW.get('theme');
+  if (theme === 'off') return null;
+  if (theme === 'christmas' || PREVIEW.get('xmas') === '1') return 'christmas';
+  if (theme === 'newyear' || PREVIEW.get('newyear') === '1') return 'newyear';
+  const {month, day} = beijingDateParts();
+  if (month === 12 && (day === 24 || day === 25)) return PREVIEW.get('xmas') === '0' ? null : 'christmas';
+  if ((month === 12 && day === 31) || (month === 1 && day === 1)) return PREVIEW.get('newyear') === '0' ? null : 'newyear';
+  return null;
+}
+function buildFestiveLayer(kind){
+  let layer = document.getElementById('festiveLayer');
+  if (!layer) {
+    layer = element('div');
+    layer.id = 'festiveLayer';
+    document.body.append(layer);
   }
-  const snow = document.getElementById('xmasSnow');
-  if (snow) snow.style.display = on ? 'block' : 'none';
+  if (layer.dataset.kind === kind) return layer;
+  layer.dataset.kind = kind;
+  layer.replaceChildren();
+  const glyphs = FESTIVE_FLAKES[kind] || FESTIVE_FLAKES.christmas;
+  for (let i = 0; i < 18; i++) {
+    const flake = element('span', glyphs[i % glyphs.length]);
+    flake.style.left = (i * 53 % 101) + '%';
+    flake.style.fontSize = (8 + (i % 5) * 4) + 'px';
+    flake.style.opacity = String(.45 + (i % 4) * .16);
+    flake.style.animationDuration = (9 + i % 7) + 's';
+    flake.style.animationDelay = '-' + (i * 1.7 % 12) + 's';
+    layer.append(flake);
+  }
+  return layer;
+}
+function applyFestivalDeco(kind){
+  const layer = document.getElementById('festiveLayer');
+  if (kind) buildFestiveLayer(kind);
+  if (layer) layer.style.display = kind ? 'block' : 'none';
   const eyebrow = document.querySelector('.hero .eyebrow');
-  if (eyebrow) eyebrow.textContent = on ? 'MERRY CHRISTMAS' : HERO_EYEBROW;
+  if (eyebrow) eyebrow.textContent = kind ? FESTIVE_EYEBROW[kind] : HERO_EYEBROW;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', on ? '#f4fbf6' : '#fff0f6');
+  if (meta) meta.setAttribute('content', kind ? FESTIVE_THEME_COLOR[kind] : '#fff0f6');
 }
 function applySeason(){
-  const christmas = isChristmasNow();
-  const season = christmas ? 'christmas' : seasonOf(new Date());
+  const festival = festivalNow();
+  const season = festival || seasonOf(new Date());
   if (document.body.dataset.season !== season) {
     document.body.dataset.season = season;
-    applyXmasDeco(christmas);
-  } else if (christmas) {
-    applyXmasDeco(true);
+    applyFestivalDeco(festival);
+  } else if (festival) {
+    applyFestivalDeco(festival);
   }
 }
 setInterval(applySeason, 60000);
