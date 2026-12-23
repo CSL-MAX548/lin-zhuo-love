@@ -8,13 +8,22 @@
 const ADMIN_HASH = 'c3ab7dba073ee304c27fe5f805831d30528988ede12d73269bd88029aaa84319';
 const MAX_ENTRIES = 500;
 const DEDUPE_MS = 60 * 1000;
+const ALLOWED_ORIGINS = ['https://csl-max548.github.io', 'https://lin-zhuo-love.pages.dev'];
 const HEADERS = {
   'content-type': 'application/json; charset=utf-8',
   'cache-control': 'no-store'
 };
 
-function json(body, status) {
-  return new Response(JSON.stringify(body), {status: status || 200, headers: HEADERS});
+function corsOf(request) {
+  const origin = request.headers.get('Origin') || '';
+  if (!ALLOWED_ORIGINS.includes(origin)) return {};
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-methods': 'POST, OPTIONS',
+    'access-control-allow-headers': 'content-type',
+    'access-control-max-age': '86400',
+    'vary': 'Origin'
+  };
 }
 
 function clip(value, max) {
@@ -43,16 +52,26 @@ async function readList(kv) {
 }
 
 export async function onRequest(context) {
-  const kv = context.env.LOVE_KV;
-  if (!kv) return json({error: 'kv_not_bound'}, 500);
+  const cors = corsOf(context.request);
+  const respond = (body, status) => new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: Object.assign({}, HEADERS, cors)
+  });
 
-  if (context.request.method !== 'POST') return json({error: 'method_not_allowed'}, 405);
+  if (context.request.method === 'OPTIONS') {
+    return new Response(null, {status: 204, headers: Object.assign({}, HEADERS, cors)});
+  }
+
+  const kv = context.env.LOVE_KV;
+  if (!kv) return respond({error: 'kv_not_bound'}, 500);
+
+  if (context.request.method !== 'POST') return respond({error: 'method_not_allowed'}, 405);
 
   const text = await context.request.text();
-  if (text.length > 8000) return json({error: 'too_large'}, 413);
+  if (text.length > 8000) return respond({error: 'too_large'}, 413);
   let body;
-  try { body = JSON.parse(text); } catch (error) { return json({error: 'bad_json'}, 400); }
-  if (!body || typeof body !== 'object') return json({error: 'bad_json'}, 400);
+  try { body = JSON.parse(text); } catch (error) { return respond({error: 'bad_json'}, 400); }
+  if (!body || typeof body !== 'object') return respond({error: 'bad_json'}, 400);
 
   const op = clip(body.op, 16) || 'log';
 
@@ -63,7 +82,7 @@ export async function onRequest(context) {
     const now = Date.now();
     const last = list[0];
     const duplicate = last && last.ip === ip && last.ua === ua && now - Date.parse(last.t || 0) < DEDUPE_MS;
-    if (duplicate) return json({ok: true, skipped: 'duplicate'});
+    if (duplicate) return respond({ok: true, skipped: 'duplicate'});
 
     const cf = context.request.cf || {};
     const entry = {
@@ -82,24 +101,24 @@ export async function onRequest(context) {
     list.unshift(entry);
     const trimmed = list.slice(0, MAX_ENTRIES);
     try { await kv.put('visits', JSON.stringify(trimmed)); } catch (error) {
-      return json({error: 'kv_write_failed'}, 500);
+      return respond({error: 'kv_write_failed'}, 500);
     }
-    return json({ok: true, total: trimmed.length});
+    return respond({ok: true, total: trimmed.length});
   }
 
   const pass = clip(body.pass, 200);
   const allowed = pass && (await sha256(pass)) === ADMIN_HASH;
-  if (!allowed) return json({error: 'forbidden'}, 403);
+  if (!allowed) return respond({error: 'forbidden'}, 403);
 
   if (op === 'list') {
     const list = await readList(kv);
-    return json({ok: true, visits: list.slice(0, MAX_ENTRIES), total: list.length});
+    return respond({ok: true, visits: list.slice(0, MAX_ENTRIES), total: list.length});
   }
 
   if (op === 'clear') {
     await kv.put('visits', '[]');
-    return json({ok: true, total: 0});
+    return respond({ok: true, total: 0});
   }
 
-  return json({error: 'unknown_op'}, 400);
+  return respond({error: 'unknown_op'}, 400);
 }

@@ -3,17 +3,27 @@
    GET  /api/records?backup=1     -> { history: [{at, counts}] }  最近 5 次快照
    GET  /api/records?backup=<i>   -> { at, records }              取第 i 份快照（0 = 最近一次）
    POST /api/records              -> 只覆盖提交上来的组；没提交的组保持原样；写前自动存快照
-   绑定：Pages 项目里 KV 变量名 LOVE_KV */
+   绑定：Pages 项目里 KV 变量名 LOVE_KV
+   跨域：允许 GitHub Pages 镜像调用 */
 
 const GROUPS = ['anniversaries', 'wishes', 'diary', 'questions', 'mail', 'firsts', 'food'];
 const HISTORY_MAX = 5;
+const ALLOWED_ORIGINS = ['https://csl-max548.github.io', 'https://lin-zhuo-love.pages.dev'];
 const HEADERS = {
   'content-type': 'application/json; charset=utf-8',
   'cache-control': 'no-store'
 };
 
-function json(body, status) {
-  return new Response(JSON.stringify(body), {status: status || 200, headers: HEADERS});
+function corsOf(request) {
+  const origin = request.headers.get('Origin') || '';
+  if (!ALLOWED_ORIGINS.includes(origin)) return {};
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
+    'access-control-allow-headers': 'content-type',
+    'access-control-max-age': '86400',
+    'vary': 'Origin'
+  };
 }
 
 function clip(value, max) {
@@ -48,8 +58,18 @@ async function readHistory(kv) {
 }
 
 export async function onRequest(context) {
+  const cors = corsOf(context.request);
+  const respond = (body, status) => new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: Object.assign({}, HEADERS, cors)
+  });
+
+  if (context.request.method === 'OPTIONS') {
+    return new Response(null, {status: 204, headers: Object.assign({}, HEADERS, cors)});
+  }
+
   const kv = context.env.LOVE_KV;
-  if (!kv) return json({error: 'kv_not_bound'}, 500);
+  if (!kv) return respond({error: 'kv_not_bound'}, 500);
 
   if (context.request.method === 'GET') {
     const url = new URL(context.request.url);
@@ -57,31 +77,31 @@ export async function onRequest(context) {
     if (backup !== null) {
       const history = await readHistory(kv);
       if (backup === '1' || backup === '') {
-        return json({history: history.map(item => ({at: item && item.at, counts: countsOf(item && item.records)}))});
+        return respond({history: history.map(item => ({at: item && item.at, counts: countsOf(item && item.records)}))});
       }
       const index = Number(backup);
       const item = Number.isInteger(index) && index >= 0 ? history[index] : null;
-      if (!item) return json({error: 'backup_not_found'}, 404);
-      return json({at: item.at, records: item.records});
+      if (!item) return respond({error: 'backup_not_found'}, 404);
+      return respond({at: item.at, records: item.records});
     }
     const raw = await kv.get('records');
-    return json({records: parseRecords(raw)});
+    return respond({records: parseRecords(raw)});
   }
 
   if (context.request.method === 'POST' || context.request.method === 'PUT') {
     const text = await context.request.text();
-    if (text.length > 500000) return json({error: 'too_large'}, 413);
+    if (text.length > 500000) return respond({error: 'too_large'}, 413);
     let body;
-    try { body = JSON.parse(text); } catch (e) { return json({error: 'bad_json'}, 400); }
-    if (!body || typeof body !== 'object') return json({error: 'bad_json'}, 400);
+    try { body = JSON.parse(text); } catch (e) { return respond({error: 'bad_json'}, 400); }
+    if (!body || typeof body !== 'object') return respond({error: 'bad_json'}, 400);
 
     if (body.restore !== undefined || body.restoreIndex !== undefined) {
       const history = await readHistory(kv);
       const index = Number(body.restoreIndex !== undefined ? body.restoreIndex : body.restore);
       const item = Number.isInteger(index) && index >= 0 ? history[index] : null;
-      if (!item || !item.records) return json({error: 'backup_not_found'}, 404);
+      if (!item || !item.records) return respond({error: 'backup_not_found'}, 404);
       await kv.put('records', JSON.stringify(item.records));
-      return json({ok: true, restored: item.at, counts: countsOf(item.records)});
+      return respond({ok: true, restored: item.at, counts: countsOf(item.records)});
     }
 
     const rawExisting = await kv.get('records');
@@ -124,8 +144,8 @@ export async function onRequest(context) {
     }
 
     await kv.put('records', JSON.stringify(out));
-    return json({ok: true, updated, counts: countsOf(out)});
+    return respond({ok: true, updated, counts: countsOf(out)});
   }
 
-  return json({method_not_allowed: true}, 405);
+  return respond({method_not_allowed: true}, 405);
 }
