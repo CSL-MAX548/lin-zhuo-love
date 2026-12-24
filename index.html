@@ -95,6 +95,28 @@ main{max-width:1120px;margin:auto;padding:8px 24px 70px}.hero{min-height:430px;d
 .record-form .check-field{flex:0 0 auto;min-width:auto;flex-direction:row;align-items:center;gap:6px;min-height:45px}
 .record-form .full-field{flex-basis:100%}
 .record-form textarea{resize:vertical}
+.lunar-pick{display:flex;flex-direction:column;gap:4px;color:#865c73}
+.lunar-pick-label{font-size:13px}
+.lunar-pick-btn{text-align:left;font-size:16px;cursor:pointer;margin:0}
+.lunar-panel{margin-top:6px;padding:12px;border-radius:14px;border:1px solid #f1c9d9;background:#fff9fc}
+.lunar-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.lunar-title{flex:1;text-align:center;font-weight:600;color:#b75f87;font-size:14px}
+.lunar-nav{width:30px;height:30px;border-radius:50%;background:#ffe6f0;color:#b75f87;font-size:14px;line-height:1;display:grid;place-items:center}
+.lunar-nav:hover{background:#ffd6e7}
+.lunar-week,.lunar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.lunar-week span{font-size:11px;color:#bb93a7;padding:2px 0}
+.lunar-blank{display:block;height:32px}
+.lunar-cell{height:32px;border-radius:9px;background:#fff0f6;font-size:13px;color:#8a5b72;display:grid;place-items:center}
+.lunar-cell:hover{background:#ffe0ee}
+.lunar-cell.today{box-shadow:inset 0 0 0 1px #e8a0bf}
+.lunar-cell.selected{background:linear-gradient(110deg,var(--primary1),var(--primary2));color:#fff}
+body.night .lunar-pick{color:#bfb4d8}
+body.night .lunar-panel{background:rgba(255,255,255,.06);border-color:rgba(190,180,255,.28)}
+body.night .lunar-title{color:#f3d6e4}
+body.night .lunar-nav{background:rgba(255,255,255,.12);color:#f2e8ff}
+body.night .lunar-week span{color:#b7a9d4}
+body.night .lunar-cell{background:rgba(255,255,255,.08);color:#efe9fb}
+body.night .lunar-cell:hover{background:rgba(255,255,255,.16)}
 .record-list{padding:0;margin:16px 0 0;list-style:none;display:grid;gap:10px}
 .record-list>li{padding:13px 16px;border:1px solid #f5dce7;background:#fff8fc;border-radius:16px;overflow-wrap:anywhere}
 .record-list .empty{padding:14px}
@@ -543,7 +565,22 @@ body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(
   <form id="anniversaryForm" class="record-form">
     <label>纪念日名称<input class="field" name="title" required maxlength="80" placeholder="例如我们的下一次旅行"></label>
     <label>用哪种日历<select class="field" name="calendar" id="anniversaryCalendar"><option value="solar">公历</option><option value="lunar">农历</option></select></label>
-    <label id="anniversarySolarLabel">日期<input class="field" name="date" id="anniversaryDate" type="date" required></label>
+    <label id="anniversarySolarLabel">日期<input class="field" name="date" id="anniversaryDate" type="date"></label>
+    <div class="full-field lunar-pick" id="anniversaryLunarPick" hidden>
+      <span class="lunar-pick-label">农历日期</span>
+      <button type="button" class="field lunar-pick-btn" id="lunarPickButton">点这里选农历日期</button>
+      <div class="lunar-panel" id="lunarPanel" hidden>
+        <div class="lunar-head">
+          <button type="button" class="lunar-nav" data-nav="yearPrev" aria-label="上一年">«</button>
+          <button type="button" class="lunar-nav" data-nav="monthPrev" aria-label="上一月">‹</button>
+          <span class="lunar-title" id="lunarTitle"></span>
+          <button type="button" class="lunar-nav" data-nav="monthNext" aria-label="下一月">›</button>
+          <button type="button" class="lunar-nav" data-nav="yearNext" aria-label="下一年">»</button>
+        </div>
+        <div class="lunar-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+        <div class="lunar-grid" id="lunarGrid"></div>
+      </div>
+    </div>
     <p class="small-note full-field" id="anniversaryDateHint" hidden></p>
     <label class="check-field"><input name="annual" id="anniversaryAnnual" type="checkbox"> 每年重复</label>
     <button class="primary" type="submit">添加纪念日</button>
@@ -1134,7 +1171,7 @@ function lunarYearDays(year){
   for (let bit = 0x8000; bit > 0x8; bit >>= 1) sum += (LUNAR_INFO[year - 1900] & bit) ? 1 : 0;
   return sum + lunarLeapDays(year);
 }
-function lunarToSolar(year, month, day){
+function lunarToSolar(year, month, day, isLeap){
   let offset = 0;
   for (let y = 1900; y < year; y++) offset += lunarYearDays(y);
   const leap = lunarLeapMonth(year);
@@ -1142,23 +1179,58 @@ function lunarToSolar(year, month, day){
     offset += lunarMonthDays(year, m);
     if (leap === m) offset += lunarLeapDays(year);
   }
+  if (isLeap && leap === month) offset += lunarMonthDays(year, month);
   offset += day - 1;
   const stamp = Date.UTC(1900, 0, 31) + offset * 86400000;
   const date = new Date(stamp);
   return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+function solarToLunar(year, month, day){
+  let offset = Math.round((Date.UTC(year, month - 1, day) - Date.UTC(1900, 0, 31)) / 86400000);
+  let cursor, span = 0;
+  for (cursor = 1900; cursor < 2101 && offset > 0; cursor++) { span = lunarYearDays(cursor); offset -= span; }
+  if (offset < 0) { offset += span; cursor--; }
+  const lunarYear = cursor;
+  const leap = lunarLeapMonth(lunarYear);
+  let isLeap = false;
+  for (cursor = 1; cursor < 13 && offset > 0; cursor++) {
+    if (leap > 0 && cursor === leap + 1 && !isLeap) { cursor--; isLeap = true; span = lunarLeapDays(lunarYear); }
+    else span = lunarMonthDays(lunarYear, cursor);
+    if (isLeap && cursor === leap + 1) isLeap = false;
+    offset -= span;
+  }
+  if (offset === 0 && leap > 0 && cursor === leap + 1) {
+    if (isLeap) isLeap = false; else { isLeap = true; cursor--; }
+  }
+  if (offset < 0) { offset += span; cursor--; }
+  return {y: lunarYear, m: cursor, d: offset + 1, leap: isLeap};
+}
+/* 某个农历年里所有月份（含闰月），按顺序排好 */
+function lunarMonthList(year){
+  const leap = lunarLeapMonth(year);
+  const list = [];
+  for (let m = 1; m <= 12; m++) {
+    list.push({month: m, leap: false});
+    if (leap === m) list.push({month: m, leap: true});
+  }
+  return list;
+}
+function lunarMonthLength(year, month, isLeap){
+  return isLeap ? lunarLeapDays(year) : lunarMonthDays(year, month);
 }
 const LUNAR_MONTH_NAMES = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
 const LUNAR_DAY_NAMES = ['', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
 function lunarMonthName(month){ return LUNAR_MONTH_NAMES[Number(month) - 1] || ''; }
 function lunarDayName(day){ return LUNAR_DAY_NAMES[Number(day)] || ''; }
 /* 下一个农历（月、日）对应的公历日期；那天已经过了就顺延到下一农历年 */
-function lunarNextDate(month, day, now){
+function lunarNextDate(month, day, now, isLeap){
   const start = now || new Date();
   const base = new Date(start.getFullYear(), start.getMonth(), start.getDate());
   for (let year = base.getFullYear(); year <= base.getFullYear() + 2; year++) {
     if (year < 1900 || year > 2100) continue;
-    const safeDay = Math.min(Number(day), lunarMonthDays(year, Number(month)));
-    const date = lunarToSolar(year, Number(month), safeDay);
+    const useLeap = !!isLeap && lunarLeapMonth(year) === Number(month);
+    const safeDay = Math.min(Number(day), lunarMonthLength(year, Number(month), useLeap));
+    const date = lunarToSolar(year, Number(month), safeDay, useLeap);
     if (start < dayAfter(date)) return date;
   }
   return lunarToSolar(base.getFullYear() + 1, Number(month), Number(day));
@@ -1166,7 +1238,13 @@ function lunarNextDate(month, day, now){
 
 function targetDate(item, now){
   if (item.calendar === 'lunar' && Number(item.lunarMonth) >= 1 && Number(item.lunarDay) >= 1) {
-    return lunarNextDate(Number(item.lunarMonth), Number(item.lunarDay), now);
+    const month = Number(item.lunarMonth);
+    const day = Number(item.lunarDay);
+    const leap = !!item.lunarLeap;
+    if (item.annual) return lunarNextDate(month, day, now, leap);
+    const year = Number(item.lunarYear) || now.getFullYear();
+    const useLeap = leap && lunarLeapMonth(year) === month;
+    return lunarToSolar(year, month, Math.min(day, lunarMonthLength(year, month, useLeap)), useLeap);
   }
   const original = recordDate(item.date);
   if (!item.annual || now < dayAfter(original)) return original;
@@ -1226,9 +1304,9 @@ function updateAnniversaryTimers(now){
   for (const entry of anniversaryRows) {
     entry.date = targetDate(entry.item, now);
     const label = entry.item.calendar === 'lunar'
-      ? '农历 ' + lunarMonthName(entry.item.lunarMonth) + lunarDayName(entry.item.lunarDay) + ' · ' + DATE_LABEL.format(entry.date)
+      ? '农历 ' + (entry.item.lunarLeap ? '闰' : '') + lunarMonthName(entry.item.lunarMonth) + lunarDayName(entry.item.lunarDay) + ' · ' + DATE_LABEL.format(entry.date)
       : DATE_LABEL.format(entry.date);
-    entry.timer.textContent = label + (entry.item.annual || entry.item.calendar === 'lunar' ? ' · 每年重复' : '') +
+    entry.timer.textContent = label + (entry.item.annual ? ' · 每年重复' : '') +
       ' · ' + countdownLabel(entry.date, now);
   }
 }
@@ -2064,7 +2142,7 @@ function bindRecordForm(id, group, build, successMsg){
   };
 }
 
-/* 纪念日：公历 / 农历共用一个日期框，选农历时月日按农历自动换算 */
+/* 纪念日：公历用原生日期框，农历用自带的农历日历 */
 function isoDate(date){
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
@@ -2072,36 +2150,111 @@ function anniversaryCalendarIsLunar(){
   const select = $('anniversaryCalendar');
   return !!select && select.value === 'lunar';
 }
+const lunarPick = {year: 0, index: 0, day: 0};
+let lunarPanelOpen = false;
+
+function lunarPickSyncFromToday(){
+  const now = new Date();
+  const today = solarToLunar(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  lunarPick.year = today.y;
+  const list = lunarMonthList(today.y);
+  const found = list.findIndex(item2 => item2.month === today.m && item2.leap === today.leap);
+  lunarPick.index = found < 0 ? today.m - 1 : found;
+  lunarPick.day = 0;
+}
+function lunarPickCurrent(){
+  const list = lunarMonthList(lunarPick.year);
+  lunarPick.index = Math.min(Math.max(lunarPick.index, 0), list.length - 1);
+  return list[lunarPick.index];
+}
+function renderLunarPanel(){
+  const cur = lunarPickCurrent();
+  const length = lunarMonthLength(lunarPick.year, cur.month, cur.leap);
+  const first = lunarToSolar(lunarPick.year, cur.month, 1, cur.leap);
+  $('lunarTitle').textContent = lunarPick.year + ' 年 · ' + (cur.leap ? '闰' : '') + lunarMonthName(cur.month);
+  const today = solarToLunar(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
+  const cells = [];
+  for (let blank = 0; blank < first.getDay(); blank++) cells.push(element('span', '', 'lunar-blank'));
+  for (let day = 1; day <= length; day++) {
+    const cell = element('button', String(day), 'lunar-cell');
+    cell.type = 'button';
+    if (lunarPick.day === day) cell.classList.add('selected');
+    if (today.y === lunarPick.year && today.m === cur.month && today.leap === cur.leap && today.d === day) cell.classList.add('today');
+    cell.onclick = () => {
+      lunarPick.day = day;
+      $('lunarPanel').hidden = true;
+      lunarPanelOpen = false;
+      renderLunarPanel();
+      updateAnniversaryHint();
+    };
+    cells.push(cell);
+  }
+  $('lunarGrid').replaceChildren(...cells);
+}
+function setLunarPanelOpen(open){
+  lunarPanelOpen = open;
+  $('lunarPanel').hidden = !open;
+  if (open) renderLunarPanel();
+}
 function updateAnniversaryHint(){
-  const dateField = $('anniversaryDate');
   const hint = $('anniversaryDateHint');
+  const lunarPickButton = $('lunarPickButton');
   const annual = $('anniversaryAnnual');
-  if (!dateField || !hint) return;
-  const lunar = anniversaryCalendarIsLunar();
-  annual.disabled = lunar;
-  if (lunar) annual.checked = true;
-  if (!lunar) { hint.hidden = true; hint.textContent = ''; return; }
-  hint.hidden = false;
-  const raw = String(dateField.value || '');
-  const parts = raw.split('-').map(Number);
-  if (parts.length < 3 || !parts[1] || !parts[2]) {
-    hint.textContent = '选好的日期，月和日会按农历算（例如选 11 月 08 日 = 农历冬月初八）';
+  if (!hint) return;
+  if (!anniversaryCalendarIsLunar()) {
+    hint.hidden = true;
+    hint.textContent = '';
     return;
   }
-  const month = Math.min(Math.max(parts[1], 1), 12);
-  const day = Math.min(Math.max(parts[2], 1), 30);
-  const target = lunarNextDate(month, day, new Date());
-  hint.textContent = '按农历 ' + lunarMonthName(month) + lunarDayName(day) + ' 算 · 下次是 ' +
-    DATE_LABEL.format(target) + ' · 每年按农历重复';
+  hint.hidden = false;
+  const cur = lunarPickCurrent();
+  if (!lunarPick.day) {
+    lunarPickButton.textContent = '点这里选农历日期';
+    hint.textContent = '点上面的按钮，用农历日历挑一天';
+    return;
+  }
+  const monthText = (cur.leap ? '闰' : '') + lunarMonthName(cur.month) + lunarDayName(lunarPick.day);
+  const annualChecked = annual.checked;
+  const solar = annualChecked
+    ? lunarNextDate(cur.month, lunarPick.day, new Date(), cur.leap)
+    : lunarToSolar(lunarPick.year, cur.month, lunarPick.day, cur.leap);
+  lunarPickButton.textContent = '农历 ' + lunarPick.year + ' 年 ' + monthText;
+  hint.textContent = (annualChecked ? '下次是 ' : '对应公历 ') + DATE_LABEL.format(solar) +
+    (annualChecked ? ' · 每年按农历重复' : ' · 只算这一次');
 }
-$('anniversaryCalendar').addEventListener('change', () => {
-  const dateField = $('anniversaryDate');
-  if (anniversaryCalendarIsLunar() && !dateField.value) dateField.value = todayValue();
+function syncAnniversaryCalendar(){
+  const lunar = anniversaryCalendarIsLunar();
+  $('anniversarySolarLabel').hidden = lunar;
+  $('anniversaryLunarPick').hidden = !lunar;
+  $('anniversaryDate').required = !lunar;
+  $('anniversaryAnnual').disabled = false;
+  if (lunar) {
+    lunarPickSyncFromToday();
+    $('anniversaryAnnual').checked = true;
+    setLunarPanelOpen(false);
+  }
   updateAnniversaryHint();
+}
+$('anniversaryCalendar').addEventListener('change', syncAnniversaryCalendar);
+$('anniversaryAnnual').addEventListener('change', updateAnniversaryHint);
+$('lunarPickButton').addEventListener('click', () => setLunarPanelOpen(!lunarPanelOpen));
+$('lunarPanel').addEventListener('click', event => {
+  const nav = event.target && event.target.getAttribute ? event.target.getAttribute('data-nav') : null;
+  if (!nav) return;
+  event.preventDefault();
+  if (nav === 'yearPrev') { lunarPick.year = Math.max(1900, lunarPick.year - 1); lunarPick.index = 0; }
+  if (nav === 'yearNext') { lunarPick.year = Math.min(2100, lunarPick.year + 1); lunarPick.index = 0; }
+  if (nav === 'monthPrev' || nav === 'monthNext') {
+    let list = lunarMonthList(lunarPick.year);
+    let index = lunarPick.index + (nav === 'monthNext' ? 1 : -1);
+    if (index < 0) { lunarPick.year = Math.max(1900, lunarPick.year - 1); list = lunarMonthList(lunarPick.year); index = list.length - 1; }
+    if (index > list.length - 1) { lunarPick.year = Math.min(2100, lunarPick.year + 1); list = lunarMonthList(lunarPick.year); index = 0; }
+    lunarPick.index = index;
+  }
+  renderLunarPanel();
 });
-$('anniversaryDate').addEventListener('input', updateAnniversaryHint);
-$('anniversaryForm').addEventListener('reset', () => setTimeout(updateAnniversaryHint, 0));
-updateAnniversaryHint();
+$('anniversaryForm').addEventListener('reset', () => setTimeout(syncAnniversaryCalendar, 0));
+syncAnniversaryCalendar();
 
 $('anniversaryForm').onsubmit = async event => {
   event.preventDefault();
@@ -2109,27 +2262,32 @@ $('anniversaryForm').onsubmit = async event => {
   const fields = new FormData(form);
   const title = String(fields.get('title') || '').trim();
   if (!title) { toast('请先填写纪念日名称'); return; }
-  const rawDate = String(fields.get('date') || '').trim();
-  if (!rawDate) { toast('先选一下日期吧'); return; }
   let extra;
   if (anniversaryCalendarIsLunar()) {
-    const parts = rawDate.split('-').map(Number);
-    const month = Math.min(Math.max(parts[1] || 1, 1), 12);
-    const day = Math.min(Math.max(parts[2] || 1, 1), 30);
+    const cur = lunarPickCurrent();
+    if (!lunarPick.day) { toast('先点一下农历日期吧'); return; }
+    const annual = fields.has('annual');
+    const solar = annual
+      ? lunarNextDate(cur.month, lunarPick.day, new Date(), cur.leap)
+      : lunarToSolar(lunarPick.year, cur.month, lunarPick.day, cur.leap);
     extra = {
       calendar: 'lunar',
-      lunarMonth: month,
-      lunarDay: day,
-      annual: true,
-      date: isoDate(lunarNextDate(month, day, new Date()))
+      lunarYear: lunarPick.year,
+      lunarMonth: cur.month,
+      lunarDay: lunarPick.day,
+      lunarLeap: !!cur.leap,
+      annual,
+      date: isoDate(solar)
     };
   } else {
+    const rawDate = String(fields.get('date') || '').trim();
+    if (!rawDate) { toast('先选一下日期吧'); return; }
     extra = {calendar: 'solar', date: rawDate, annual: fields.has('annual')};
   }
   const item = {id: newId(), title, at: new Date().toISOString(), ...extra};
   if (await addRecord('anniversaries', item, '纪念日已添加 ♡')) {
     form.reset();
-    updateAnniversaryHint();
+    syncAnniversaryCalendar();
   }
 };
 
