@@ -543,9 +543,8 @@ body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(
   <form id="anniversaryForm" class="record-form">
     <label>纪念日名称<input class="field" name="title" required maxlength="80" placeholder="例如我们的下一次旅行"></label>
     <label>用哪种日历<select class="field" name="calendar" id="anniversaryCalendar"><option value="solar">公历</option><option value="lunar">农历</option></select></label>
-    <label id="anniversarySolarLabel">日期<input class="field" name="date" id="anniversaryDate" type="date"></label>
-    <label id="anniversaryLunarMonthLabel" hidden>农历月份<select class="field" name="lunarMonth" id="anniversaryLunarMonth"></select></label>
-    <label id="anniversaryLunarDayLabel" hidden>农历日子<select class="field" name="lunarDay" id="anniversaryLunarDay"></select></label>
+    <label id="anniversarySolarLabel">日期<input class="field" name="date" id="anniversaryDate" type="date" required></label>
+    <p class="small-note full-field" id="anniversaryDateHint" hidden></p>
     <label class="check-field"><input name="annual" id="anniversaryAnnual" type="checkbox"> 每年重复</label>
     <button class="primary" type="submit">添加纪念日</button>
   </form>
@@ -2065,35 +2064,44 @@ function bindRecordForm(id, group, build, successMsg){
   };
 }
 
-/* 纪念日：公历 / 农历都可以选 */
+/* 纪念日：公历 / 农历共用一个日期框，选农历时月日按农历自动换算 */
 function isoDate(date){
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
-function fillAnniversaryLunarOptions(){
-  const monthSelect = $('anniversaryLunarMonth');
-  const daySelect = $('anniversaryLunarDay');
-  if (!monthSelect || !daySelect || monthSelect.options.length) return;
-  for (let m = 1; m <= 12; m++) monthSelect.append(new Option(lunarMonthName(m), String(m)));
-  for (let d = 1; d <= 30; d++) daySelect.append(new Option(lunarDayName(d), String(d)));
-  monthSelect.value = '1';
-  daySelect.value = '1';
+function anniversaryCalendarIsLunar(){
+  const select = $('anniversaryCalendar');
+  return !!select && select.value === 'lunar';
 }
-function syncAnniversaryForm(){
-  const calendar = $('anniversaryCalendar');
+function updateAnniversaryHint(){
   const dateField = $('anniversaryDate');
+  const hint = $('anniversaryDateHint');
   const annual = $('anniversaryAnnual');
-  if (!calendar || !dateField) return;
-  const lunar = calendar.value === 'lunar';
-  $('anniversarySolarLabel').hidden = lunar;
-  $('anniversaryLunarMonthLabel').hidden = !lunar;
-  $('anniversaryLunarDayLabel').hidden = !lunar;
-  dateField.required = !lunar;
-  if (lunar) { annual.checked = true; annual.disabled = true; } else { annual.disabled = false; }
+  if (!dateField || !hint) return;
+  const lunar = anniversaryCalendarIsLunar();
+  annual.disabled = lunar;
+  if (lunar) annual.checked = true;
+  if (!lunar) { hint.hidden = true; hint.textContent = ''; return; }
+  hint.hidden = false;
+  const raw = String(dateField.value || '');
+  const parts = raw.split('-').map(Number);
+  if (parts.length < 3 || !parts[1] || !parts[2]) {
+    hint.textContent = '选好的日期，月和日会按农历算（例如选 11 月 08 日 = 农历冬月初八）';
+    return;
+  }
+  const month = Math.min(Math.max(parts[1], 1), 12);
+  const day = Math.min(Math.max(parts[2], 1), 30);
+  const target = lunarNextDate(month, day, new Date());
+  hint.textContent = '按农历 ' + lunarMonthName(month) + lunarDayName(day) + ' 算 · 下次是 ' +
+    DATE_LABEL.format(target) + ' · 每年按农历重复';
 }
-fillAnniversaryLunarOptions();
-$('anniversaryCalendar').addEventListener('change', syncAnniversaryForm);
-$('anniversaryForm').addEventListener('reset', () => setTimeout(syncAnniversaryForm, 0));
-syncAnniversaryForm();
+$('anniversaryCalendar').addEventListener('change', () => {
+  const dateField = $('anniversaryDate');
+  if (anniversaryCalendarIsLunar() && !dateField.value) dateField.value = todayValue();
+  updateAnniversaryHint();
+});
+$('anniversaryDate').addEventListener('input', updateAnniversaryHint);
+$('anniversaryForm').addEventListener('reset', () => setTimeout(updateAnniversaryHint, 0));
+updateAnniversaryHint();
 
 $('anniversaryForm').onsubmit = async event => {
   event.preventDefault();
@@ -2101,12 +2109,13 @@ $('anniversaryForm').onsubmit = async event => {
   const fields = new FormData(form);
   const title = String(fields.get('title') || '').trim();
   if (!title) { toast('请先填写纪念日名称'); return; }
-  const lunar = String(fields.get('calendar') || 'solar') === 'lunar';
+  const rawDate = String(fields.get('date') || '').trim();
+  if (!rawDate) { toast('先选一下日期吧'); return; }
   let extra;
-  if (lunar) {
-    const month = Number(fields.get('lunarMonth') || 0);
-    const day = Number(fields.get('lunarDay') || 0);
-    if (!month || !day) { toast('选一下农历的月份和日子吧'); return; }
+  if (anniversaryCalendarIsLunar()) {
+    const parts = rawDate.split('-').map(Number);
+    const month = Math.min(Math.max(parts[1] || 1, 1), 12);
+    const day = Math.min(Math.max(parts[2] || 1, 1), 30);
     extra = {
       calendar: 'lunar',
       lunarMonth: month,
@@ -2115,14 +2124,12 @@ $('anniversaryForm').onsubmit = async event => {
       date: isoDate(lunarNextDate(month, day, new Date()))
     };
   } else {
-    const date = String(fields.get('date') || '').trim();
-    if (!date) { toast('先选一下日期吧'); return; }
-    extra = {calendar: 'solar', date, annual: fields.has('annual')};
+    extra = {calendar: 'solar', date: rawDate, annual: fields.has('annual')};
   }
   const item = {id: newId(), title, at: new Date().toISOString(), ...extra};
   if (await addRecord('anniversaries', item, '纪念日已添加 ♡')) {
     form.reset();
-    syncAnniversaryForm();
+    updateAnniversaryHint();
   }
 };
 
