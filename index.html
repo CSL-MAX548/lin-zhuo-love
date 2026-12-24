@@ -542,8 +542,11 @@ body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(
 <section class="panel">
   <form id="anniversaryForm" class="record-form">
     <label>纪念日名称<input class="field" name="title" required maxlength="80" placeholder="例如我们的下一次旅行"></label>
-    <label>日期<input class="field" name="date" type="date" required></label>
-    <label class="check-field"><input name="annual" type="checkbox"> 每年重复</label>
+    <label>用哪种日历<select class="field" name="calendar" id="anniversaryCalendar"><option value="solar">公历</option><option value="lunar">农历</option></select></label>
+    <label id="anniversarySolarLabel">日期<input class="field" name="date" id="anniversaryDate" type="date"></label>
+    <label id="anniversaryLunarMonthLabel" hidden>农历月份<select class="field" name="lunarMonth" id="anniversaryLunarMonth"></select></label>
+    <label id="anniversaryLunarDayLabel" hidden>农历日子<select class="field" name="lunarDay" id="anniversaryLunarDay"></select></label>
+    <label class="check-field"><input name="annual" id="anniversaryAnnual" type="checkbox"> 每年重复</label>
     <button class="primary" type="submit">添加纪念日</button>
   </form>
   <ul class="record-list" id="anniversaryList"></ul>
@@ -1121,7 +1124,51 @@ function recordDate(value){
   return date;
 }
 function dayAfter(date){ return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1); }
+
+/* ───────── 农历换算（1900–2100） ───────── */
+const LUNAR_INFO = [19416,19168,42352,21717,53856,55632,91476,22176,39632,21970,19168,42422,42192,53840,119381,46400,54944,44450,38320,84343,18800,42160,46261,27216,27968,109396,11104,38256,21234,18800,25958,54432,59984,28309,23248,11104,100067,37600,116951,51536,54432,120998,46416,22176,107956,9680,37584,53938,43344,46423,27808,46416,86869,19872,42416,83315,21168,43432,59728,27296,44710,43856,19296,43748,42352,21088,62051,55632,23383,22176,38608,19925,19152,42192,54484,53840,54616,46400,46752,103846,38320,18864,43380,42160,45690,27216,27968,44870,43872,38256,19189,18800,25776,29859,59984,27480,23232,43872,38613,37600,51552,55636,54432,55888,30034,22176,43959,9680,37584,51893,43344,46240,47780,44368,21977,19360,42416,86390,21168,43312,31060,27296,44368,23378,19296,42726,42208,53856,60005,54576,23200,30371,38608,19195,19152,42192,118966,53840,54560,56645,46496,22224,21938,18864,42359,42160,43600,111189,27936,44448,84835,37744,18936,18800,25776,92326,59984,27424,108228,43744,37600,53987,51552,54615,54432,55888,23893,22176,42704,21972,21200,43448,43344,46240,46758,44368,21920,43940,42416,21168,45683,26928,29495,27296,44368,84821,19296,42352,21732,53600,59752,54560,55968,92838,22224,19168,43476,42192,53584,62034,54560];
+function lunarLeapMonth(year){ return LUNAR_INFO[year - 1900] & 0xf; }
+function lunarLeapDays(year){ return lunarLeapMonth(year) ? ((LUNAR_INFO[year - 1900] & 0x10000) ? 30 : 29) : 0; }
+function lunarMonthDays(year, month){ return (LUNAR_INFO[year - 1900] & (0x10000 >> month)) ? 30 : 29; }
+function lunarYearDays(year){
+  let sum = 348;
+  for (let bit = 0x8000; bit > 0x8; bit >>= 1) sum += (LUNAR_INFO[year - 1900] & bit) ? 1 : 0;
+  return sum + lunarLeapDays(year);
+}
+function lunarToSolar(year, month, day){
+  let offset = 0;
+  for (let y = 1900; y < year; y++) offset += lunarYearDays(y);
+  const leap = lunarLeapMonth(year);
+  for (let m = 1; m < month; m++) {
+    offset += lunarMonthDays(year, m);
+    if (leap === m) offset += lunarLeapDays(year);
+  }
+  offset += day - 1;
+  const stamp = Date.UTC(1900, 0, 31) + offset * 86400000;
+  const date = new Date(stamp);
+  return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+const LUNAR_MONTH_NAMES = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
+const LUNAR_DAY_NAMES = ['', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+function lunarMonthName(month){ return LUNAR_MONTH_NAMES[Number(month) - 1] || ''; }
+function lunarDayName(day){ return LUNAR_DAY_NAMES[Number(day)] || ''; }
+/* 下一个农历（月、日）对应的公历日期；那天已经过了就顺延到下一农历年 */
+function lunarNextDate(month, day, now){
+  const start = now || new Date();
+  const base = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  for (let year = base.getFullYear(); year <= base.getFullYear() + 2; year++) {
+    if (year < 1900 || year > 2100) continue;
+    const safeDay = Math.min(Number(day), lunarMonthDays(year, Number(month)));
+    const date = lunarToSolar(year, Number(month), safeDay);
+    if (start < dayAfter(date)) return date;
+  }
+  return lunarToSolar(base.getFullYear() + 1, Number(month), Number(day));
+}
+
 function targetDate(item, now){
+  if (item.calendar === 'lunar' && Number(item.lunarMonth) >= 1 && Number(item.lunarDay) >= 1) {
+    return lunarNextDate(Number(item.lunarMonth), Number(item.lunarDay), now);
+  }
   const original = recordDate(item.date);
   if (!item.annual || now < dayAfter(original)) return original;
   const month = original.getMonth();
@@ -1179,7 +1226,10 @@ function renderAnniversaries(){
 function updateAnniversaryTimers(now){
   for (const entry of anniversaryRows) {
     entry.date = targetDate(entry.item, now);
-    entry.timer.textContent = DATE_LABEL.format(entry.date) + (entry.item.annual ? ' · 每年重复' : '') +
+    const label = entry.item.calendar === 'lunar'
+      ? '农历 ' + lunarMonthName(entry.item.lunarMonth) + lunarDayName(entry.item.lunarDay) + ' · ' + DATE_LABEL.format(entry.date)
+      : DATE_LABEL.format(entry.date);
+    entry.timer.textContent = label + (entry.item.annual || entry.item.calendar === 'lunar' ? ' · 每年重复' : '') +
       ' · ' + countdownLabel(entry.date, now);
   }
 }
@@ -1270,16 +1320,26 @@ function ticketDate(value){
   if (!year || !month || !day) return String(value || '');
   return year + '.' + month + '.' + day;
 }
+/* 票根/美食照片地址：统一处理 api/ 、/api/ 、完整链接和文件名 */
+function photoSrc(value){
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  if (/^data:/.test(raw)) return raw;
+  const kv = /^\/?api\/first-photo\?id=([A-Za-z0-9_-]+)/.exec(raw);
+  if (kv) return API_ORIGIN + '/api/first-photo?id=' + kv[1];
+  if (/^https?:/.test(raw)) return raw;
+  return 'photos/' + encodeURIComponent(raw);
+}
 function buildTicket(item){
   const card = element('article', '', 'ticket');
   const stub = element('div', '', 'ticket-stub');
   stub.append(element('span', 'FIRST', 'stub-label'), element('span', ticketDate(item.date), 'stub-date'));
   const body = element('div', '', 'ticket-body');
-  const photo = String(item.photo || '').trim();
+  const photo = photoSrc(item.photo);
   if (photo) {
     const image = element('img');
     image.className = 'ticket-photo';
-    image.src = /^(api\/|https?:|data:)/.test(photo) ? photo : 'photos/' + encodeURIComponent(photo);
+    image.src = photo;
     image.alt = '';
     image.loading = 'lazy';
     image.decoding = 'async';
@@ -1317,9 +1377,7 @@ const FOOD_PHOTO_API = API_ORIGIN + '/api/first-photo';
 let foodPendingSlot = 0;
 
 function foodPhotoUrl(photo){
-  const value = String(photo || '').trim();
-  if (!value) return '';
-  return /^(api\/|https?:|data:)/.test(value) ? value : 'photos/' + encodeURIComponent(value);
+  return photoSrc(photo);
 }
 function renderFood(){
   const grid = $('foodGrid');
@@ -1384,7 +1442,7 @@ async function saveFoodPhoto(slot, dataUrl){
   try {
     const id = await uploadFirstPhoto(dataUrl);
     const list = (records.food || []).filter(item => Number(item && item.slot) !== slot);
-    list.push({slot, photo: FOOD_PHOTO_API + '?id=' + id, at: new Date().toISOString()});
+    list.push({slot, photo: 'api/first-photo?id=' + id, at: new Date().toISOString()});
     await commit({...records, food: list}, '第 ' + slot + ' 格填上啦 ♡');
     renderFood();
   } catch (error) {
@@ -2007,10 +2065,66 @@ function bindRecordForm(id, group, build, successMsg){
   };
 }
 
-bindRecordForm('anniversaryForm', 'anniversaries', fields => ({
-  date: fields.get('date'),
-  annual: fields.has('annual')
-}), '纪念日已添加 ♡');
+/* 纪念日：公历 / 农历都可以选 */
+function isoDate(date){
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
+function fillAnniversaryLunarOptions(){
+  const monthSelect = $('anniversaryLunarMonth');
+  const daySelect = $('anniversaryLunarDay');
+  if (!monthSelect || !daySelect || monthSelect.options.length) return;
+  for (let m = 1; m <= 12; m++) monthSelect.append(new Option(lunarMonthName(m), String(m)));
+  for (let d = 1; d <= 30; d++) daySelect.append(new Option(lunarDayName(d), String(d)));
+  monthSelect.value = '1';
+  daySelect.value = '1';
+}
+function syncAnniversaryForm(){
+  const calendar = $('anniversaryCalendar');
+  const dateField = $('anniversaryDate');
+  const annual = $('anniversaryAnnual');
+  if (!calendar || !dateField) return;
+  const lunar = calendar.value === 'lunar';
+  $('anniversarySolarLabel').hidden = lunar;
+  $('anniversaryLunarMonthLabel').hidden = !lunar;
+  $('anniversaryLunarDayLabel').hidden = !lunar;
+  dateField.required = !lunar;
+  if (lunar) { annual.checked = true; annual.disabled = true; } else { annual.disabled = false; }
+}
+fillAnniversaryLunarOptions();
+$('anniversaryCalendar').addEventListener('change', syncAnniversaryForm);
+$('anniversaryForm').addEventListener('reset', () => setTimeout(syncAnniversaryForm, 0));
+syncAnniversaryForm();
+
+$('anniversaryForm').onsubmit = async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const fields = new FormData(form);
+  const title = String(fields.get('title') || '').trim();
+  if (!title) { toast('请先填写纪念日名称'); return; }
+  const lunar = String(fields.get('calendar') || 'solar') === 'lunar';
+  let extra;
+  if (lunar) {
+    const month = Number(fields.get('lunarMonth') || 0);
+    const day = Number(fields.get('lunarDay') || 0);
+    if (!month || !day) { toast('选一下农历的月份和日子吧'); return; }
+    extra = {
+      calendar: 'lunar',
+      lunarMonth: month,
+      lunarDay: day,
+      annual: true,
+      date: isoDate(lunarNextDate(month, day, new Date()))
+    };
+  } else {
+    const date = String(fields.get('date') || '').trim();
+    if (!date) { toast('先选一下日期吧'); return; }
+    extra = {calendar: 'solar', date, annual: fields.has('annual')};
+  }
+  const item = {id: newId(), title, at: new Date().toISOString(), ...extra};
+  if (await addRecord('anniversaries', item, '纪念日已添加 ♡')) {
+    form.reset();
+    syncAnniversaryForm();
+  }
+};
 
 bindRecordForm('wishForm', 'wishes', () => ({}), '心愿已添加 ♡');
 
@@ -2113,9 +2227,10 @@ $('firstForm').onsubmit = async event => {
   let photo = '';
   if (firstPhotoData) {
     try {
-      photo = FIRST_PHOTO_API + '?id=' + await uploadFirstPhoto(firstPhotoData);
+      photo = 'api/first-photo?id=' + await uploadFirstPhoto(firstPhotoData);
     } catch (error) {
-      toast('照片没传上去，票根先存下来，等下再补一张 ♡');
+      toast('照片没传上去，先别关页面，过一会儿再点一次保存 ♡');
+      return;
     }
   }
   const item = {id: newId(), title, date, note, photo, at: new Date().toISOString()};
