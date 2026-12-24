@@ -15,7 +15,7 @@ jobs:
           fetch-depth: 0
       - name: Pull index.html from CDN
         run: |
-          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/YMrwAaMKHI" -o index.html
+          curl -sSL --retry 3 --http1.1 "https://aka.doubaocdn.com/s/oyhtbcAUVR" -o index.html
           ls -l index.html
           [ $(wc -c < index.html) -gt 100000 ] || exit 1
           grep -q 'API_ORIGIN' index.html || exit 1
