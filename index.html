@@ -97,7 +97,7 @@ main{max-width:1120px;margin:auto;padding:8px 24px 70px}.hero{min-height:430px;d
 .record-form textarea{resize:vertical}
 .lunar-pick{display:flex;flex-direction:column;gap:4px;color:#865c73}
 .lunar-pick-label{font-size:13px}
-.lunar-pick-btn{text-align:left;font-size:16px;cursor:pointer;margin:0}
+.lunar-pick-value{width:100%;padding:12px 16px;border:1px solid #f1c9d9;border-radius:14px;background:#fff9fc;color:var(--ink);font-size:16px}
 .lunar-panel{margin-top:6px;padding:12px;border-radius:14px;border:1px solid #f1c9d9;background:#fff9fc}
 .lunar-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .lunar-title{flex:1;text-align:center;font-weight:600;color:#b75f87;font-size:14px}
@@ -567,9 +567,9 @@ body.night .food-cell.filled{background:rgba(255,255,255,.09);border-color:rgba(
     <label>用哪种日历<select class="field" name="calendar" id="anniversaryCalendar"><option value="solar">公历</option><option value="lunar">农历</option></select></label>
     <label id="anniversarySolarLabel">日期<input class="field" name="date" id="anniversaryDate" type="date"></label>
     <div class="full-field lunar-pick" id="anniversaryLunarPick" hidden>
-      <span class="lunar-pick-label">农历日期</span>
-      <button type="button" class="field lunar-pick-btn" id="lunarPickButton">点这里选农历日期</button>
-      <div class="lunar-panel" id="lunarPanel" hidden>
+      <span class="lunar-pick-label">日期</span>
+      <span class="lunar-pick-value" id="lunarPickValue">还没选农历日期</span>
+      <div class="lunar-panel" id="lunarPanel">
         <div class="lunar-head">
           <button type="button" class="lunar-nav" data-nav="yearPrev" aria-label="上一年">«</button>
           <button type="button" class="lunar-nav" data-nav="monthPrev" aria-label="上一月">‹</button>
@@ -2151,7 +2151,6 @@ function anniversaryCalendarIsLunar(){
   return !!select && select.value === 'lunar';
 }
 const lunarPick = {year: 0, index: 0, day: 0};
-let lunarPanelOpen = false;
 
 function lunarPickSyncFromToday(){
   const now = new Date();
@@ -2182,8 +2181,6 @@ function renderLunarPanel(){
     if (today.y === lunarPick.year && today.m === cur.month && today.leap === cur.leap && today.d === day) cell.classList.add('today');
     cell.onclick = () => {
       lunarPick.day = day;
-      $('lunarPanel').hidden = true;
-      lunarPanelOpen = false;
       renderLunarPanel();
       updateAnniversaryHint();
     };
@@ -2191,14 +2188,9 @@ function renderLunarPanel(){
   }
   $('lunarGrid').replaceChildren(...cells);
 }
-function setLunarPanelOpen(open){
-  lunarPanelOpen = open;
-  $('lunarPanel').hidden = !open;
-  if (open) renderLunarPanel();
-}
 function updateAnniversaryHint(){
   const hint = $('anniversaryDateHint');
-  const lunarPickButton = $('lunarPickButton');
+  const valueBox = $('lunarPickValue');
   const annual = $('anniversaryAnnual');
   if (!hint) return;
   if (!anniversaryCalendarIsLunar()) {
@@ -2209,8 +2201,8 @@ function updateAnniversaryHint(){
   hint.hidden = false;
   const cur = lunarPickCurrent();
   if (!lunarPick.day) {
-    lunarPickButton.textContent = '点这里选农历日期';
-    hint.textContent = '点上面的按钮，用农历日历挑一天';
+    valueBox.textContent = '还没选农历日期';
+    hint.textContent = '在上面的农历日历里点一天';
     return;
   }
   const monthText = (cur.leap ? '闰' : '') + lunarMonthName(cur.month) + lunarDayName(lunarPick.day);
@@ -2218,7 +2210,7 @@ function updateAnniversaryHint(){
   const solar = annualChecked
     ? lunarNextDate(cur.month, lunarPick.day, new Date(), cur.leap)
     : lunarToSolar(lunarPick.year, cur.month, lunarPick.day, cur.leap);
-  lunarPickButton.textContent = '农历 ' + lunarPick.year + ' 年 ' + monthText;
+  valueBox.textContent = '农历 ' + lunarPick.year + ' 年 ' + monthText;
   hint.textContent = (annualChecked ? '下次是 ' : '对应公历 ') + DATE_LABEL.format(solar) +
     (annualChecked ? ' · 每年按农历重复' : ' · 只算这一次');
 }
@@ -2231,13 +2223,12 @@ function syncAnniversaryCalendar(){
   if (lunar) {
     lunarPickSyncFromToday();
     $('anniversaryAnnual').checked = true;
-    setLunarPanelOpen(false);
+    renderLunarPanel();
   }
   updateAnniversaryHint();
 }
 $('anniversaryCalendar').addEventListener('change', syncAnniversaryCalendar);
 $('anniversaryAnnual').addEventListener('change', updateAnniversaryHint);
-$('lunarPickButton').addEventListener('click', () => setLunarPanelOpen(!lunarPanelOpen));
 $('lunarPanel').addEventListener('click', event => {
   const nav = event.target && event.target.getAttribute ? event.target.getAttribute('data-nav') : null;
   if (!nav) return;
